@@ -3,7 +3,8 @@ import { commercialServices } from "@/config/content";
 import { site } from "@/config/site";
 import PageHero from "@/components/PageHero";
 import CtaBand from "@/components/CtaBand";
-import { OfficeScene } from "@/components/Illustrations";
+import { photos } from "@/config/photos";
+import Photo from "@/components/Photo";
 import { CheckIcon } from "@/components/Icons";
 
 export const metadata: Metadata = {
@@ -21,38 +22,38 @@ const process = [
 export default function Commercial() {
   return (
     <>
-      <PageHero title={`Commercial cleaning in ${site.city} and ${site.county}`} intro="Every business is different, so we don't guess at prices. Tell us about your facility and we'll send a quote built for it.">
-        <div className="flex flex-wrap gap-3"><a href="/quote/" className="btn-brand">Request a free quote</a><a href={`tel:${site.phoneHref}`} className="btn border-2 border-brand text-brand-dark">Call {site.phoneDisplay}</a></div>
+      <PageHero eyebrow="Commercial cleaning" photo={photos.boardroom} title={`Commercial cleaning in ${site.city} and ${site.county}`} intro="Every business is different, so we don't guess at prices. Tell us about your facility and we'll send a quote built for it.">
+        <div className="flex flex-wrap gap-3"><a href="/quote/" className="btn-brand">Request a free quote</a><a href={`tel:${site.phoneHref}`} className="btn-outline">Call {site.phoneDisplay}</a></div>
       </PageHero>
       <section className="wrap py-16">
-        <h2 className="h-section">Facilities we clean</h2>
+        <h2 className="h-section text-brand">Facilities we clean</h2>
         <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {commercialServices.map((s) => (
-            <article key={s.title} className="card"><h3 className="font-display text-xl font-extrabold">{s.title}</h3><p className="mt-2 text-muted">{s.body}</p></article>
+            <article key={s.title} className="card"><h3 className="font-display text-2xl font-semibold text-brand">{s.title}</h3><p className="mt-2 font-light text-muted">{s.body}</p></article>
           ))}
         </div>
       </section>
-      <section className="bg-brand text-white">
+      <section className="bg-brand text-ivory">
         <div className="wrap grid items-center gap-10 py-16 lg:grid-cols-2">
           <div>
-            <h2 className="h-section">How commercial quotes work</h2>
+            <h2 className="h-section text-brand">How commercial quotes work</h2>
             <ol className="mt-8 space-y-6">
               {process.map(([t, b], i) => (
                 <li key={t} className="flex gap-4">
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-citrus font-extrabold text-ink">{i + 1}</span>
-                  <div><h3 className="font-display text-lg font-extrabold">{t}</h3><p className="text-white/80">{b}</p></div>
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-gold font-display text-xl italic text-gold">{i + 1}</span>
+                  <div><h3 className="font-display text-2xl font-semibold">{t}</h3><p className="font-light text-ivory/75">{b}</p></div>
                 </li>
               ))}
             </ol>
           </div>
-          <OfficeScene className="w-full" />
+          <Photo photo={photos.officeHall} sizes={1000} imgClassName="aspect-[4/5] rounded-[2rem]" className="[&_figcaption]:text-ivory/60" />
         </div>
       </section>
       <section className="wrap py-16">
-        <h2 className="h-section">Built for businesses</h2>
+        <h2 className="h-section text-brand">Built for businesses</h2>
         <ul className="mt-6 grid gap-3 sm:grid-cols-2">
           {["Flexible schedules, including evenings and weekends", "Written scope of work for every site", "Monthly invoicing on agreed terms", "Secure online payment links", "Supply restocking available", "One contact for questions and changes"].map((x) => (
-            <li key={x} className="flex gap-3 text-lg"><CheckIcon className="mt-1 h-5 w-5 shrink-0 text-brand-mid" />{x}</li>
+            <li key={x} className="flex gap-3 text-lg"><CheckIcon className="mt-1 h-5 w-5 shrink-0 text-gold-dark" />{x}</li>
           ))}
         </ul>
       </section>

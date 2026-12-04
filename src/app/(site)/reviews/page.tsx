@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Customer Reviews" };
 export default function Reviews() {
   return (
     <>
-      <PageHero title="Customer reviews" intro="Only genuine reviews from real customers appear here." />
+      <PageHero eyebrow="Reviews" title="Customer reviews" intro="Only genuine reviews from real customers appear here." />
       <Testimonials items={testimonials} />
       <CtaBand />
     </>

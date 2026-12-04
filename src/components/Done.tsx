@@ -14,8 +14,8 @@ export default function Done({ title, reference, manage, children }: { title: st
         </p>
       )}
       <div className="mt-6 flex flex-wrap justify-center gap-3">
-        {manage && <a href={`/manage/?ref=${encodeURIComponent(manage.ref)}&token=${encodeURIComponent(manage.token)}`} className="btn border-2 border-brand text-brand-dark">View or change booking</a>}
-        <a href="/" className="btn border-2 border-brand text-brand-dark">Back to home</a>
+        {manage && <a href={`/manage/?ref=${encodeURIComponent(manage.ref)}&token=${encodeURIComponent(manage.token)}`} className="btn-outline">View or change booking</a>}
+        <a href="/" className="btn-outline">Back to home</a>
       </div>
       <p className="mt-4 text-sm text-muted">Questions? Call {site.phoneDisplay}</p>
     </div>

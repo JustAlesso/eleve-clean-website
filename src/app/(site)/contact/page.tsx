@@ -9,7 +9,7 @@ export default function Contact() {
   const row = "flex items-center gap-3 rounded-2xl border border-brand/15 bg-white p-4 font-semibold";
   return (
     <>
-      <PageHero title="Contact us" intro="Questions, callbacks or anything else. We usually reply within a few business hours." />
+      <PageHero eyebrow="Get in touch" title="Contact us" intro="Questions, callbacks or anything else. We usually reply within a few business hours." />
       <section className="wrap grid gap-10 py-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
         <div className="space-y-3">
           <a href={`tel:${site.phoneHref}`} className={row}><PhoneIcon className="h-6 w-6 text-brand" />{site.phoneDisplay}</a>
@@ -27,7 +27,7 @@ export default function Contact() {
           </div>
         </div>
         <div>
-          <h2 className="h-section">Send a message</h2>
+          <h2 className="h-section text-brand">Send a message</h2>
           <div className="mt-6"><ContactForm /></div>
         </div>
       </section>
