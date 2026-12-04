@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { adminAuth, DEMO_ADMIN } from "@/lib/api";
 import { LIVE } from "@/lib/mode";
 import { site } from "@/config/site";
+import { go } from "@/lib/nav";
 
 const tabs = [
   { href: "/admin/", label: "Today", icon: "M3 12l9-8 9 8M5 10v10h14V10" },
@@ -68,7 +69,7 @@ export function MoreMenu() {
       {more.map((m) => <a key={m.href} href={m.href} className="flex items-center justify-between rounded-xl border border-ink/10 bg-white p-4 text-lg font-semibold">{m.label}<span className="text-muted">›</span></a>)}
       <a href="/" className="flex items-center justify-between rounded-xl border border-ink/10 bg-white p-4 text-lg font-semibold">View website<span className="text-muted">↗</span></a>
       <button onClick={() => adminAuth.signOut().then(() => location.reload())} className="w-full rounded-xl border border-ink/10 bg-white p-4 text-left text-lg font-semibold text-red-800">Sign out</button>
-      {!LIVE && <button onClick={() => { adminAuth.resetDemo(); location.href = "/admin/"; }} className="w-full rounded-xl border border-dashed border-ink/20 p-4 text-left text-muted">Reset demo data</button>}
+      {!LIVE && <button onClick={() => { adminAuth.resetDemo(); go("/admin/"); }} className="w-full rounded-xl border border-dashed border-ink/20 p-4 text-left text-muted">Reset demo data</button>}
     </div>
   );
 }

@@ -35,19 +35,19 @@ export const priceText = (b: Booking) => (b.finalPrice != null ? money(b.finalPr
 export function BookingRow({ b, tz, showDate = false }: { b: Booking; tz: string; showDate?: boolean }) {
   const st = bookingStatus[b.status];
   return (
-    <a href={`/admin/booking/?id=${b.id}`} className="flex items-center gap-3 rounded-xl border border-ink/10 bg-white p-3 hover:border-brand">
-      <div className="w-[70px] shrink-0 text-center">
-        {showDate && <p className="text-xs font-semibold text-muted">{fmtDate(b.start, tz)}</p>}
-        <p className="font-extrabold tabular-nums">{fmtTime(b.start, tz)}</p>
-        <p className="text-xs text-muted tabular-nums">to {fmtTime(b.end, tz)}</p>
+    <a href={`/admin/booking/?id=${b.id}`} className="grid grid-cols-[72px_minmax(0,1fr)] gap-3 rounded-xl border border-ink/10 bg-white p-3 hover:border-brand">
+      <div className="text-center">
+        {showDate && <p className="whitespace-nowrap text-xs font-semibold text-muted">{fmtDate(b.start, tz)}</p>}
+        <p className="whitespace-nowrap text-[15px] font-extrabold tabular-nums">{fmtTime(b.start, tz)}</p>
+        <p className="whitespace-nowrap text-xs text-muted tabular-nums">to {fmtTime(b.end, tz)}</p>
       </div>
-      <div className="min-w-0 flex-1">
-        <p className="truncate font-bold">{b.customer.name}</p>
+      <div className="min-w-0">
+        <div className="flex items-baseline justify-between gap-2">
+          <p className="truncate font-bold">{b.customer.name}</p>
+          <span className="shrink-0 whitespace-nowrap text-sm font-semibold tabular-nums">{priceText(b)}</span>
+        </div>
         <p className="truncate text-sm text-muted">{b.source === "quote" ? "Commercial" : typeName(b.service.type)} · {b.customer.city} · Crew {b.crew}</p>
-      </div>
-      <div className="flex shrink-0 flex-col items-end gap-1">
-        <Badge {...st} />
-        <span className="text-sm font-semibold tabular-nums">{priceText(b)}</span>
+        <div className="mt-1"><Badge {...st} /></div>
       </div>
     </a>
   );

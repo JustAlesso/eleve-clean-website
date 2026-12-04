@@ -160,7 +160,7 @@ export default function BookingForm() {
   );
 
   return (
-    <form onSubmit={onSubmit} noValidate className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_380px]">
+    <form onSubmit={onSubmit} noValidate className="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,1fr)_380px]">
       <div className="space-y-8">
         <fieldset className="card">
           <legend className="px-1 font-display text-xl font-extrabold">1. Type of cleaning</legend>
