@@ -7,6 +7,7 @@ export const site = {
   name: "ÉLEVÉ Clean & Co.",
   shortName: "ÉLEVÉ",
   slogan: "Elevating the spaces you live and work in.",
+  url: "https://www.eleveclean.com", // main web address (eleveclean.com forwards here)
   tagline: "Residential & commercial cleaning in Phoenixville and Chester County",
   phoneDisplay: "(610) 555-0142", // PLACEHOLDER
   phoneHref: "+16105550142", // PLACEHOLDER

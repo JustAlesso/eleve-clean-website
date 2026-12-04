@@ -1,3 +1,4 @@
+import { areas } from "@/config/areas";
 import type { Metadata } from "next";
 import { site, whatsappLink } from "@/config/site";
 import PageHero from "@/components/PageHero";
@@ -21,7 +22,7 @@ export default function Contact() {
           </div>
           <div className="rounded-2xl bg-brand-light p-5">
             <h2 className="font-display text-lg font-extrabold">Service area</h2>
-            <p className="mt-2 text-muted">{site.serviceAreas.join(", ")}.</p>
+            <p className="mt-2 text-muted">{areas.map((a, i) => <span key={a.slug}>{i > 0 && ", "}<a className="underline" href={`/areas/${a.slug}/`}>{a.name}</a></span>)}.</p>
           </div>
         </div>
         <div>

@@ -1,3 +1,4 @@
+import { areas } from "@/config/areas";
 import { site, whatsappLink } from "@/config/site";
 import { residentialServices, commercialServices, testimonials } from "@/config/content";
 import { HomeScene, OfficeScene } from "@/components/Illustrations";
@@ -118,7 +119,7 @@ export default function Home() {
         <div className="wrap py-14">
           <h2 className="h-section">Serving {site.city} and nearby</h2>
           <ul className="mt-6 flex flex-wrap gap-2">
-            {site.serviceAreas.map((a) => <li key={a} className="rounded-full bg-white px-4 py-2 font-semibold text-brand-dark">{a}</li>)}
+            {areas.map((a) => <li key={a.slug}><a href={`/areas/${a.slug}/`} className="block rounded-full bg-white px-4 py-2 font-semibold text-brand-dark hover:bg-brand hover:text-white">{a.name}</a></li>)}
           </ul>
           <p className="mt-4 text-muted">Nearby but not listed? <a className="font-semibold text-brand-dark underline" href="/contact/">Ask us</a>.</p>
         </div>

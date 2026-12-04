@@ -11,7 +11,7 @@ export const faqs = [
   { q: "How do commercial quotes work?", a: "Tell us about your facility and we'll review the details, schedule a walkthrough if needed, and send you a written quote. Nothing is booked until you accept it." },
   { q: "Can I reschedule or cancel?", a: "Yes. You can reschedule or cancel free of charge up to 48 hours before your appointment. Later changes may carry a fee, which we'll always explain before you book." },
   { q: "Are you insured?", a: "PLACEHOLDER — replace with your real insurance and bonding details once confirmed. Do not publish this answer until it is accurate." },
-  { q: "Which areas do you serve?", a: "Phoenixville and surrounding towns in Chester and Montgomery County. See the service area list on our Contact page, or ask us if you're nearby." },
+  { q: "Which areas do you serve?", a: "Phoenixville and surrounding towns in Chester and Montgomery County. See the full list on our Areas we serve page, or ask us if you're nearby." },
   { q: "How do I pay?", a: "You'll be able to pay online by card through a secure payment page. We never store your card details on our website." },
 ];
 

@@ -24,6 +24,7 @@ export default function Footer() {
           <ul className="mt-3 space-y-2 text-white/80">
             <li><a href="/about/">About us</a></li>
             <li><a href="/reviews/">Reviews</a></li>
+            <li><a href="/areas/">Areas we serve</a></li>
             <li><a href="/faq/">FAQ</a></li>
             <li><a href="/contact/">Contact</a></li>
           </ul>
