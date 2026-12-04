@@ -28,7 +28,7 @@ export default function Home() {
       <section className="relative overflow-hidden">
         <div className="wrap grid items-center gap-12 pb-12 pt-10 sm:pt-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-16 lg:pb-24 lg:pt-20">
           <div>
-            <p className="eyebrow">Residential &amp; commercial cleaning · {site.city}, {site.region}</p>
+            <p className="eyebrow leading-relaxed">Residential &amp; commercial cleaning<span className="hidden sm:inline"> · </span><br className="sm:hidden" />{site.city}, {site.region}</p>
             <div className="rule-gold mt-5" />
             <h1 className="mt-6 font-display text-[2.9rem] font-semibold leading-[0.98] text-brand sm:text-7xl">
               Elevating the spaces you <em className="font-medium text-gold-dark">live</em> and <em className="font-medium text-gold-dark">work</em> in.
