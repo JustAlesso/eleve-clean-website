@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import AdminShell from "@/components/admin/AdminShell";
 import { Card, useLoad } from "@/components/admin/ui";
 import SlotPicker, { type Day } from "@/components/SlotPicker";
-import { adminRepo } from "@/lib/api";
+import { adminNotify, adminRepo } from "@/lib/api";
 import * as core from "@/lib/data/core";
 import { summarize } from "@/lib/customers";
 import { estimate, jobMinutes, money, type CleaningTypeId, type FrequencyId } from "@/config/pricing";
@@ -41,6 +41,7 @@ function Form({ pricing, schedule, customers }: { pricing: import("@/config/pric
   const [slot, setSlot] = useState<Slot | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [sendEmail, setSendEmail] = useState(true);
 
   const service = useMemo(() => ({ type, sizeBand, bedrooms, bathrooms, frequency, extras }), [type, sizeBand, bedrooms, bathrooms, frequency, extras]);
   const est = estimate(service, pricing);
@@ -81,7 +82,10 @@ function Form({ pricing, schedule, customers }: { pricing: import("@/config/pric
       finalPrice: price ? Number(price) : null,
     });
     setBusy(false);
-    if (r.ok) return go(`/admin/booking/?id=${r.booking.id}`);
+    if (r.ok) {
+      if (sendEmail && f.email.trim()) await adminNotify(r.booking.id, "confirmed");
+      return go(`/admin/booking/?id=${r.booking.id}`);
+    }
     setError(r.error);
     if (r.code === "slot_taken") { setSlot(null); setDays(await core.adminAvailability(repo, minutes)); }
   }
@@ -155,6 +159,7 @@ function Form({ pricing, schedule, customers }: { pricing: import("@/config/pric
       {error && <p className="rounded-xl bg-red-50 px-4 py-3 text-red-800" role="alert">{error}</p>}
       <div className="sticky bottom-20 z-20 rounded-2xl border border-ink/10 bg-white p-3 shadow-lg lg:bottom-4">
         <p className="mb-2 text-sm">{slot ? <>Booking <strong>{fmtDay(dateKey(new Date(slot.start), tz))}, {fmtTime(slot.start, tz)}</strong> · {minutes} min · confirmed straight away</> : "Choose a time above."}</p>
+        {f.email.trim() && <label className="mb-2 flex items-center gap-2 text-sm"><input type="checkbox" className="h-5 w-5" checked={sendEmail} onChange={(e) => setSendEmail(e.target.checked)} /> Email the customer a confirmation</label>}
         <button className="btn-brand w-full disabled:opacity-50" disabled={busy || !slot} onClick={save}>{busy ? "Saving…" : "Save booking"}</button>
       </div>
     </div>

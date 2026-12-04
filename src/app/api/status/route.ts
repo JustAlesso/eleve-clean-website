@@ -1,6 +1,7 @@
 // Setup check: says only WHICH settings this deployment can see (yes/no), never their values.
 import { NextResponse } from "next/server";
 import { LIVE } from "@/lib/mode";
+import { emailSettings } from "@/lib/email/send";
 export const dynamic = "force-dynamic";
 const NAMES = [
   "NEXT_PUBLIC_SUPABASE_URL", "SUPABASE_URL",
@@ -17,5 +18,7 @@ export async function GET() {
   } catch (e) {
     database = e instanceof Error && e.message.includes("not configured") ? "missing keys" : "could not connect";
   }
-  return NextResponse.json({ liveModeBuilt: LIVE, settingsSeen: seen, database }, { headers: { "cache-control": "no-store" } });
+  const e = emailSettings();
+  const emails = { RESEND_API_KEY: Boolean(e.key), EMAIL_FROM: Boolean(e.from), OWNER_EMAIL: Boolean(e.owner), CRON_SECRET: Boolean(process.env.CRON_SECRET), on: e.on };
+  return NextResponse.json({ liveModeBuilt: LIVE, settingsSeen: seen, database, emails }, { headers: { "cache-control": "no-store" } });
 }

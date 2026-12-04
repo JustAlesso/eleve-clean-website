@@ -91,3 +91,27 @@ export const adminAuth = {
   },
   resetDemo,
 };
+
+/** After the owner changes a booking, email the customer (live mode only). Returns a short note for the screen. */
+export async function adminNotify(bookingId: string, kind: "confirmed" | "rescheduled" | "cancelled"): Promise<string> {
+  if (!LIVE) return "In the live site the customer would be emailed now.";
+  try {
+    const { data } = await browserSupabase().auth.getSession();
+    const res = await fetch("/api/admin/notify", { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${data.session?.access_token ?? ""}` }, body: JSON.stringify({ bookingId, kind }) });
+    const r = (await res.json()) as { ok: boolean; status?: string };
+    return ({
+      sent: "The customer has been emailed.",
+      off: "Emails aren't switched on yet, so please let the customer know yourself.",
+      no_address: "No email on file, so please let the customer know by phone or WhatsApp.",
+    } as Record<string, string>)[r.status ?? ""] ?? "The email couldn't be sent. Please let the customer know yourself.";
+  } catch {
+    return "The email couldn't be sent. Please let the customer know yourself.";
+  }
+}
+
+export type EmailLogRow = { created_at: string; kind: string; recipient: string; status: string };
+export async function emailLog(bookingId: string): Promise<EmailLogRow[]> {
+  if (!LIVE) return [];
+  const { data } = await browserSupabase().from("email_log").select("created_at,kind,recipient,status").eq("booking_id", bookingId).order("created_at", { ascending: false }).limit(20);
+  return (data as EmailLogRow[]) ?? [];
+}
