@@ -6,7 +6,8 @@ export default function Footer() {
       <div className="wrap grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-4">
         <div>
           <Logo light />
-          <p className="mt-4 max-w-xs text-white/75">{site.tagline}.</p>
+          <p className="mt-4 max-w-xs text-lg font-semibold text-white">{site.slogan}</p>
+          <p className="mt-2 max-w-xs text-white/75">{site.tagline}.</p>
         </div>
         <div>
           <h3 className="font-bold">Services</h3>

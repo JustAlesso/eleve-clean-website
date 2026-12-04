@@ -4,8 +4,9 @@
 // Values marked PLACEHOLDER must be replaced before going live.
 // ─────────────────────────────────────────────────────────────
 export const site = {
-  name: "Creekside Clean Co.", // PLACEHOLDER business name
-  shortName: "Creekside Clean",
+  name: "ÉLEVÉ Clean & Co.",
+  shortName: "ÉLEVÉ",
+  slogan: "Elevating the spaces you live and work in.",
   tagline: "Residential & commercial cleaning in Phoenixville and Chester County",
   phoneDisplay: "(610) 555-0142", // PLACEHOLDER
   phoneHref: "+16105550142", // PLACEHOLDER
@@ -40,7 +41,7 @@ export const site = {
     instagram: "",
     googleBusiness: "",
   },
-  // true while names/numbers above are still placeholders
+  // true while phone/email/WhatsApp above are still placeholders (Google Voice numbers to come)
   isPlaceholder: true,
 };
 

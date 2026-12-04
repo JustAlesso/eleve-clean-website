@@ -30,10 +30,10 @@ export default function Home() {
               <span className="h-2 w-2 rounded-full bg-brand-mid" /> Now booking in {site.city} & {site.county}
             </p>
             <h1 className="mt-5 font-display text-[2.6rem] font-black leading-[1.03] text-ink sm:text-6xl">
-              A spotless home or office, without the hassle.
+              {site.slogan}
             </h1>
             <p className="mt-5 max-w-xl text-lg text-muted sm:text-xl">
-              Residential and commercial cleaning across {site.city}, Collegeville, Malvern and the rest of {site.county}. See your home cleaning price in seconds and book online.
+              {site.name} provides residential and commercial cleaning across {site.city}, Collegeville, Malvern and the rest of {site.county}. See your home cleaning price in seconds and book online.
             </p>
             <div className="mt-7 flex flex-wrap gap-3">
               <a href="/book/" className="btn-brand text-lg">Book now</a>

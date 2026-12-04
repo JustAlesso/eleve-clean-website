@@ -19,7 +19,7 @@ export default function Header() {
     <header className="sticky top-0 z-40 border-b border-brand/10 bg-white/95 backdrop-blur">
       {site.isPlaceholder && (
         <div className="bg-ink px-4 py-1.5 text-center text-xs font-medium text-white/90">
-          Preview site: business name, phone, email and prices are placeholders.
+          Preview site: phone, email, WhatsApp and prices are placeholders.
         </div>
       )}
       <div className="wrap flex h-16 items-center justify-between gap-4 lg:h-20">
