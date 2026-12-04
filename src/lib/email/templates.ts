@@ -2,6 +2,7 @@
 import { site } from "@/config/site";
 import { defaultPricing, money } from "@/config/pricing";
 import type { Booking, ContactMessage, Quote } from "@/lib/data/types";
+import { dollars, type Due, type Payment } from "@/lib/payments";
 import { fmtDate, fmtTime } from "@/lib/time";
 
 export type Email = { subject: string; html: string; text: string };
@@ -39,7 +40,7 @@ function build(title: string, subject: string, paragraphs: string[], details: [s
   return { subject, html: layout(title, paragraphs, details, button), text: plain(title, paragraphs, details, button) };
 }
 
-export function customerEmail(kind: CustomerKind, b: Booking, tz: string, base: string, cancelHours: number): Email {
+export function customerEmail(kind: CustomerKind, b: Booking, tz: string, base: string, cancelHours: number, extra = ""): Email {
   const first = b.customer.name.split(" ")[0] || "there";
   const price = priceLine(b);
   const details: [string, string][] = [["Reference", b.ref], ["When", when(b, tz)], ["Service", typeName(b)], ["Address", `${b.customer.street}, ${b.customer.city} ${b.customer.zip}`]];
@@ -54,16 +55,16 @@ export function customerEmail(kind: CustomerKind, b: Booking, tz: string, base: 
     case "rescheduled":
       return build("Your booking has a new time", `New time: ${fmtDate(b.start, tz)} at ${fmtTime(b.start, tz)} (${b.ref})`, [`Hi ${first}, your appointment has been moved. Here are the new details.`, changeNote], details, manage);
     case "cancelled":
-      return build("Your booking is cancelled", `Cancelled: ${fmtDate(b.start, tz)} (${b.ref})`, [`Hi ${first}, your appointment on ${fmtDate(b.start, tz, { weekday: "long", month: "long", day: "numeric" })} has been cancelled.`, "If this was a mistake, or you'd like a new time, just reply or book again on our website."], [["Reference", b.ref]], { label: "Book a new time", href: `${base}/book/` });
+      return build("Your booking is cancelled", `Cancelled: ${fmtDate(b.start, tz)} (${b.ref})`, [`Hi ${first}, your appointment on ${fmtDate(b.start, tz, { weekday: "long", month: "long", day: "numeric" })} has been cancelled.`, ...(extra ? [extra] : []), "If this was a mistake, or you'd like a new time, just reply or book again on our website."], [["Reference", b.ref]], { label: "Book a new time", href: `${base}/book/` });
     case "reminder":
       return build("See you tomorrow", `Reminder: cleaning tomorrow at ${fmtTime(b.start, tz)} (${b.ref})`, [`Hi ${first}, just a reminder that we're coming tomorrow.`, b.access ? `Access notes we have: ${b.access}` : "Please make sure we can get in, or reply with access details."], details, manage);
   }
 }
 
 // Alerts to the business owner
-export function ownerBookingEmail(b: Booking, tz: string, base: string, what: "new" | "rescheduled" | "cancelled"): Email {
+export function ownerBookingEmail(b: Booking, tz: string, base: string, what: "new" | "rescheduled" | "cancelled", extra = ""): Email {
   const label = { new: "New booking request", rescheduled: "Customer rescheduled", cancelled: "Customer cancelled" }[what];
-  return build(label, `${label}: ${b.customer.name}, ${fmtDate(b.start, tz)} ${fmtTime(b.start, tz)}`, [what === "new" ? "A customer booked online. Open it to confirm." : "A customer changed their booking online."], [["Reference", b.ref], ["Customer", b.customer.name], ["Phone", b.customer.phone], ["When", when(b, tz)], ["Service", typeName(b)], ["Town", b.customer.city], ["Notes", b.notes]], { label: "Open in admin", href: `${base}/admin/booking/?id=${b.id}` });
+  return build(label, `${label}: ${b.customer.name}, ${fmtDate(b.start, tz)} ${fmtTime(b.start, tz)}`, [what === "new" ? "A customer booked online. Open it to confirm." : "A customer changed their booking online.", ...(extra ? [extra] : [])], [["Reference", b.ref], ["Customer", b.customer.name], ["Phone", b.customer.phone], ["When", when(b, tz)], ["Service", typeName(b)], ["Town", b.customer.city], ["Notes", b.notes]], { label: "Open in admin", href: `${base}/admin/booking/?id=${b.id}` });
 }
 export function ownerQuoteEmail(q: Quote, base: string): Email {
   const r = q.request;
@@ -75,4 +76,36 @@ export function quoteReceivedEmail(q: Quote): Email {
 }
 export function ownerMessageEmail(m: ContactMessage, base: string): Email {
   return build(m.callback ? "Callback requested" : "New website message", `${m.callback ? "Callback requested" : "Message"}: ${m.name}`, [m.body], [["From", m.name], ["Email", m.email], ["Phone", m.phone]], { label: "Open messages", href: `${base}/admin/messages/` });
+}
+
+// ── Payments ─────────────────────────────────────────────────────
+const paidWhat = (p: Pick<Payment, "kind">) => (p.kind === "deposit" ? "deposit" : "payment");
+export function paymentReceivedEmail(b: Booking, p: Payment, stillDue: Due | null, tz: string, base: string): Email {
+  const first = b.customer.name.split(" ")[0] || "there";
+  return build(
+    "Thank you, payment received",
+    `Payment received: ${dollars(p.amount)} (${b.ref})`,
+    [`Hi ${first}, we've received your ${paidWhat(p)} of ${dollars(p.amount)} for your cleaning on ${fmtDate(b.start, tz, { weekday: "long", month: "long", day: "numeric" })}.`, stillDue?.kind === "balance" ? `${dollars(stillDue.amount)} is still to pay. You can pay it from your booking link whenever you like.` : p.kind === "deposit" ? "The rest is due once we've confirmed your final price." : "You're all paid up."],
+    [["Reference", b.ref], ["Paid", dollars(p.amount)], ["When", when(b, tz)]],
+    { label: "View your booking", href: manageLink(b, base) },
+  );
+}
+export function paymentRequestEmail(b: Booking, due: Due, tz: string, base: string): Email {
+  const first = b.customer.name.split(" ")[0] || "there";
+  return build(
+    due.kind === "deposit" ? "Secure your booking with a deposit" : "Your cleaning payment",
+    `${due.kind === "deposit" ? "Deposit" : "Payment"} for your cleaning: ${dollars(due.amount)} (${b.ref})`,
+    [`Hi ${first}, ${due.kind === "deposit" ? `you can secure your booking with a ${dollars(due.amount)} deposit` : `the amount due for your cleaning is ${dollars(due.amount)}`}. You can pay safely by card using the button below.`],
+    [["Reference", b.ref], ["When", when(b, tz)], ["Amount", dollars(due.amount)]],
+    { label: `Pay ${dollars(due.amount)} by card`, href: manageLink(b, base) },
+  );
+}
+export function ownerPaymentEmail(b: Booking, p: Payment, paidSoFar: number, tz: string, base: string): Email {
+  return build(
+    "Card payment received",
+    `Paid ${dollars(p.amount)}: ${b.customer.name}, ${fmtDate(b.start, tz)} (${b.ref})`,
+    [`${b.customer.name} paid a ${paidWhat(p)} of ${dollars(p.amount)} by card. The money arrives in your bank through Stripe.`],
+    [["Reference", b.ref], ["Customer", b.customer.name], ["When", when(b, tz)], ["Paid in total", dollars(paidSoFar)], ["Final price", b.finalPrice != null ? dollars(b.finalPrice) : "not set yet"]],
+    { label: "Open in admin", href: `${base}/admin/booking/?id=${b.id}` },
+  );
 }

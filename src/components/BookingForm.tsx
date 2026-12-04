@@ -8,6 +8,7 @@ import type { Slot } from "@/lib/data/types";
 import { fmtTime, fmtDate } from "@/lib/time";
 import SampleNotice from "./SampleNotice";
 import Done from "./Done";
+import { amountDue, dollars } from "@/lib/payments";
 import SlotPicker, { type Day } from "./SlotPicker";
 
 
@@ -25,7 +26,9 @@ function Stepper({ label, value, set, min, max }: { label: string; value: number
 }
 
 export default function BookingForm() {
-  const { pricing, schedule } = usePublicConfig();
+  const { pricing, schedule, cardPayments } = usePublicConfig();
+  const [paying, setPaying] = useState(false);
+  const [payError, setPayError] = useState("");
   const [type, setType] = useState<CleaningTypeId>("standard");
   const [sizeBand, setSizeBand] = useState("m");
   const [bedrooms, setBedrooms] = useState(3);
@@ -126,6 +129,22 @@ export default function BookingForm() {
         <p className="mt-2 text-sm text-muted">
           {est.kind === "estimate" ? `Estimate ${money(est.low)}–${money(est.high)}. ` : "Price to be confirmed after review. "}This time is held for you. We'll confirm it and the final price shortly.
         </p>
+        {cardPayments && est.kind === "estimate" && pricing.depositPct > 0 && (() => {
+          const dep = amountDue({ status: "requested", finalPrice: null, estimate: est }, 0, pricing.depositPct);
+          return dep && (
+            <div className="mt-5 rounded-2xl bg-brand-light/70 p-4">
+              <p className="font-semibold">Want to secure your time now?</p>
+              <p className="mt-1 text-sm text-muted">Pay an optional {dollars(dep.amount)} deposit by card. It comes off your final price.</p>
+              <button className="btn-brand mt-3 disabled:opacity-50" disabled={paying} onClick={async () => {
+                setPaying(true); setPayError("");
+                const r = await publicApi.payStart(result.reference, result.token);
+                if (r.ok) { window.location.href = r.url; return; }
+                setPaying(false); setPayError(r.error);
+              }}>{paying ? "Opening secure payment…" : `Pay ${dollars(dep.amount)} deposit`}</button>
+              {payError && <p className="mt-2 text-sm text-red-800" role="alert">{payError}</p>}
+            </div>
+          );
+        })()}
       </Done>
     );
 
