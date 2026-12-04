@@ -20,7 +20,7 @@ export default function SlotPicker({ days, timezone, value, onChange, loading, e
 
   if (loading && !days) return <p className="py-6 text-muted">Checking open times…</p>;
   if (error) return <p className="rounded-lg bg-red-50 px-4 py-3 text-red-800">{error}</p>;
-  if (!days || !days.some((d) => d.slots.length)) return <p className="rounded-lg bg-brand-light px-4 py-3">No open times in the next few weeks. Please call or WhatsApp us and we'll fit you in.</p>;
+  if (!days || !days.some((d) => d.slots.length)) return <p className="rounded-lg bg-brand-light px-4 py-3">No open times in the next few weeks. Please call or text us and we'll fit you in.</p>;
   const day = days.find((d) => d.date === date);
   const scroll = (dir: number) => strip.current?.scrollBy({ left: dir * 240, behavior: "smooth" });
 

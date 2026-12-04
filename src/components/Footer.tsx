@@ -1,4 +1,4 @@
-import { site, whatsappLink } from "@/config/site";
+import { site, smsLink } from "@/config/site";
 import Logo from "./Logo";
 export default function Footer() {
   return (
@@ -34,7 +34,7 @@ export default function Footer() {
           <ul className="mt-3 space-y-2 text-white/80">
             <li><a href={`tel:${site.phoneHref}`}>{site.phoneDisplay}</a></li>
             {site.email && <li><a href={`mailto:${site.email}`}>{site.email}</a></li>}
-            <li><a href={whatsappLink()} target="_blank" rel="noopener noreferrer">WhatsApp us</a></li>
+            <li><a href={smsLink()}>Text us</a></li>
             <li>{site.city}, {site.region} · {site.county}</li>
           </ul>
         </div>

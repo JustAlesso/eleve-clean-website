@@ -83,7 +83,6 @@ export default function QuoteForm() {
           <div><label className="label" htmlFor="q-email">Email</label><input id="q-email" type="email" className="input" autoComplete="email" value={f.email} onChange={upd("email")} />{err("email")}</div>
           <div><label className="label" htmlFor="q-phone">Phone</label><input id="q-phone" type="tel" className="input" autoComplete="tel" value={f.phone} onChange={upd("phone")} />{err("phone")}</div>
         </div>
-        <label className="mt-4 flex items-center gap-3 text-[15px]"><input type="checkbox" checked={f.whatsapp} onChange={upd("whatsapp")} className="h-5 w-5 accent-brand" />Send quote updates by WhatsApp too</label>
       </fieldset>
 
       {sendError && <p className="rounded-lg bg-red-50 px-4 py-3 font-medium text-red-800">{sendError}</p>}

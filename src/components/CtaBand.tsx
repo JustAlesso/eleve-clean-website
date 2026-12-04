@@ -1,5 +1,5 @@
-import { site, whatsappLink } from "@/config/site";
-import { PhoneIcon, ChatIcon } from "./Icons";
+import { site } from "@/config/site";
+import { PhoneIcon } from "./Icons";
 export default function CtaBand({ title = "Ready for a cleaner home or workplace?", body = "Get an instant estimate for your home in about a minute, or tell us about your business for a free quote." }: { title?: string; body?: string }) {
   return (
     <section className="bg-citrus">
@@ -12,7 +12,6 @@ export default function CtaBand({ title = "Ready for a cleaner home or workplace
           <a href="/book/" className="btn-brand">Book a home clean</a>
           <a href="/quote/" className="btn border-2 border-ink text-ink hover:bg-ink/5">Commercial quote</a>
           <a href={`tel:${site.phoneHref}`} className="btn border-2 border-ink text-ink hover:bg-ink/5"><PhoneIcon />Call</a>
-          <a href={whatsappLink()} target="_blank" rel="noopener noreferrer" className="btn-wa"><ChatIcon />WhatsApp</a>
         </div>
       </div>
     </section>

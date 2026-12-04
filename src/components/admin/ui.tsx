@@ -68,7 +68,7 @@ export function ContactButtons({ phone, email, name }: { phone: string; email: s
   return (
     <div className="flex flex-wrap gap-2">
       <a className="btn min-h-[40px] border-2 border-brand px-4 text-sm text-brand-dark" href={`tel:${phone}`}>Call</a>
-      <a className="btn min-h-[40px] bg-[#1f9d55] px-4 text-sm text-white" href={`https://wa.me/${wa}?text=${encodeURIComponent(`Hi ${name.split(" ")[0]}, `)}`} target="_blank" rel="noopener noreferrer">WhatsApp</a>
+      <a className="btn min-h-[40px] border-2 border-brand px-4 text-sm text-brand-dark" href={`sms:${wa ? "+" + wa : phone}?&body=${encodeURIComponent(`Hi ${name.split(" ")[0]}, `)}`}>Text</a>
       {email && <a className="btn min-h-[40px] border-2 border-ink/20 px-4 text-sm" href={`mailto:${email}`}>Email</a>}
     </div>
   );

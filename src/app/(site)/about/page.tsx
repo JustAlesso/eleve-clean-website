@@ -14,7 +14,7 @@ export default function About() {
         <div className="space-y-4 text-lg">
           <p className="rounded-lg bg-citrus/40 px-4 py-3 text-base">Owner: replace this section with your own story, such as why you started the business, your experience, and who's on the team. Real details and a photo of you build trust fastest.</p>
           <h2 className="h-section">How we work</h2>
-          <p className="text-muted">Clear prices before we start. Arriving in the window we promised. Following your notes, every visit. Answering messages quickly, by phone, email or WhatsApp.</p>
+          <p className="text-muted">Clear prices before we start. Arriving in the window we promised. Following your notes, every visit. Answering messages quickly, by phone, text or email.</p>
           <p className="text-muted">For businesses, we visit before quoting, put the scope in writing, and keep one point of contact for every site.</p>
         </div>
         <HomeScene className="w-full" />

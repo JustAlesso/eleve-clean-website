@@ -11,7 +11,6 @@ export const site = {
   tagline: "Residential & commercial cleaning in Phoenixville and Chester County",
   phoneDisplay: "(484) 302-8898", // Google Voice
   phoneHref: "+14843028898",
-  whatsappNumber: "14843028898", // digits only with country code
   // Leave empty until the mailbox exists (Google Workspace). While empty, the
   // email address is hidden on the site and visitors use the contact form.
   email: "",
@@ -48,5 +47,5 @@ export const site = {
   isPlaceholder: false,
 };
 
-export const whatsappLink = (text = "Hi! I'd like to ask about cleaning services.") =>
-  `https://wa.me/${site.whatsappNumber}?text=${encodeURIComponent(text)}`;
+/** Opens a text message to the business number (works on phones). */
+export const smsLink = (text = "") => `sms:${site.phoneHref}${text ? `?&body=${encodeURIComponent(text)}` : ""}`;
