@@ -7,11 +7,13 @@ export const site = {
   name: "ÉLEVÉ Clean & Co.",
   shortName: "ÉLEVÉ",
   slogan: "Elevating the spaces you live and work in.",
+  url: "https://www.eleveclean.com", // main web address (eleveclean.com forwards here)
   tagline: "Residential & commercial cleaning in Phoenixville and Chester County",
-  phoneDisplay: "(610) 555-0142", // PLACEHOLDER
-  phoneHref: "+16105550142", // PLACEHOLDER
-  whatsappNumber: "16105550142", // PLACEHOLDER, digits only with country code
-  email: "hello@example.com", // PLACEHOLDER
+  phoneDisplay: "(484) 302-8898", // Google Voice
+  phoneHref: "+14843028898",
+  // Leave empty until the mailbox exists (Google Workspace). While empty, the
+  // email address is hidden on the site and visitors use the contact form.
+  email: "",
   city: "Phoenixville",
   region: "PA",
   county: "Chester County",
@@ -41,9 +43,9 @@ export const site = {
     instagram: "",
     googleBusiness: "",
   },
-  // true while phone/email/WhatsApp above are still placeholders (Google Voice numbers to come)
-  isPlaceholder: true,
+  // true only while the phone number above is a placeholder
+  isPlaceholder: false,
 };
 
-export const whatsappLink = (text = "Hi! I'd like to ask about cleaning services.") =>
-  `https://wa.me/${site.whatsappNumber}?text=${encodeURIComponent(text)}`;
+/** Opens a text message to the business number (works on phones). */
+export const smsLink = (text = "") => `sms:${site.phoneHref}${text ? `?&body=${encodeURIComponent(text)}` : ""}`;

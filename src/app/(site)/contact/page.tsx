@@ -1,9 +1,10 @@
+import { areas } from "@/config/areas";
 import type { Metadata } from "next";
-import { site, whatsappLink } from "@/config/site";
+import { site, smsLink } from "@/config/site";
 import PageHero from "@/components/PageHero";
 import ContactForm from "@/components/ContactForm";
 import { PhoneIcon, ChatIcon, MailIcon, PinIcon } from "@/components/Icons";
-export const metadata: Metadata = { title: "Contact Us", description: `Contact ${site.name} in ${site.city}, PA by phone, email or WhatsApp.` };
+export const metadata: Metadata = { title: "Contact Us", description: `Contact ${site.name} in ${site.city}, PA by phone, text or message.` };
 export default function Contact() {
   const row = "flex items-center gap-3 rounded-2xl border border-brand/15 bg-white p-4 font-semibold";
   return (
@@ -12,8 +13,9 @@ export default function Contact() {
       <section className="wrap grid gap-10 py-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
         <div className="space-y-3">
           <a href={`tel:${site.phoneHref}`} className={row}><PhoneIcon className="h-6 w-6 text-brand" />{site.phoneDisplay}</a>
-          <a href={whatsappLink()} target="_blank" rel="noopener noreferrer" className={row}><ChatIcon className="h-6 w-6 text-[#178246]" />Message us on WhatsApp</a>
-          <a href={`mailto:${site.email}`} className={row}><MailIcon className="h-6 w-6 text-brand" />{site.email}</a>
+          <a href={smsLink()} className={row}><ChatIcon className="h-6 w-6 text-brand" />Text us at {site.phoneDisplay}</a>
+          <a href="/eleve-clean.vcf" download className="block px-1 text-sm font-semibold text-brand-dark underline">Save our number to your contacts, so you know it's us when we call</a>
+          {site.email && <a href={`mailto:${site.email}`} className={row}><MailIcon className="h-6 w-6 text-brand" />{site.email}</a>}
           <div className={row}><PinIcon className="h-6 w-6 text-brand" />{site.city}, {site.region} · {site.county}</div>
           <div className="rounded-2xl bg-brand-light p-5">
             <h2 className="font-display text-lg font-extrabold">Office hours</h2>
@@ -21,7 +23,7 @@ export default function Contact() {
           </div>
           <div className="rounded-2xl bg-brand-light p-5">
             <h2 className="font-display text-lg font-extrabold">Service area</h2>
-            <p className="mt-2 text-muted">{site.serviceAreas.join(", ")}.</p>
+            <p className="mt-2 text-muted">{areas.map((a, i) => <span key={a.slug}>{i > 0 && ", "}<a className="underline" href={`/areas/${a.slug}/`}>{a.name}</a></span>)}.</p>
           </div>
         </div>
         <div>

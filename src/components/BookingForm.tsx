@@ -70,7 +70,7 @@ export default function BookingForm() {
         if (!live) return;
         setSlotsLoading(false);
         if (r && "days" in r) { setDays(r.days); setSlotsError(""); }
-        else setSlotsError("We couldn't load open times. Please call or WhatsApp us.");
+        else setSlotsError("We couldn't load open times. Please call or text us.");
       });
     }, 250);
     return () => { live = false; clearTimeout(t); };
@@ -233,10 +233,6 @@ export default function BookingForm() {
             <div className="sm:col-span-2"><label className="label" htmlFor="f-access">How will we get in? (optional)</label><input id="f-access" className="input" placeholder="I'll be home, lockbox, door code…" value={f.access} onChange={upd("access")} /></div>
             <div className="sm:col-span-2"><label className="label" htmlFor="f-notes">Special instructions (optional)</label><textarea id="f-notes" rows={3} className="input" placeholder="Pets, allergies, areas to focus on…" value={f.notes} onChange={upd("notes")} /></div>
           </div>
-          <label className="mt-4 flex items-center gap-3 text-[15px]">
-            <input type="checkbox" checked={f.whatsapp} onChange={upd("whatsapp")} className="h-5 w-5 accent-brand" />
-            Also send my confirmation and reminders by WhatsApp
-          </label>
         </fieldset>
 
         {sendError && <p className="rounded-lg bg-red-50 px-4 py-3 font-medium text-red-800">{sendError}</p>}

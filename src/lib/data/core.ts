@@ -181,7 +181,7 @@ export async function convertQuote(repo: Repo, quoteId: string, start: string, m
   return res;
 }
 
-// ── Bookings the owner enters (phone, WhatsApp, in person) ──────────
+// ── Bookings the owner enters (phone, text, in person) ──────────
 export type AdminBookingInput = NewBooking & { minutes?: number; finalPrice?: number | null; channel?: string };
 export async function createAdminBooking(repo: Repo, input: AdminBookingInput, now = new Date()) {
   const minutes = input.minutes && input.minutes >= 30 ? Math.round(input.minutes / 15) * 15 : undefined;

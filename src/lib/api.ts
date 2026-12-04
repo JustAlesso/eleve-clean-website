@@ -17,7 +17,7 @@ async function post<T>(path: string, body: unknown): Promise<T> {
     const res = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
     return (await res.json()) as T;
   } catch {
-    return { ok: false, error: "We couldn't reach the server. Please try again, or call or WhatsApp us." } as T;
+    return { ok: false, error: "We couldn't reach the server. Please try again, or call or text us." } as T;
   }
 }
 
@@ -102,7 +102,7 @@ export async function adminNotify(bookingId: string, kind: "confirmed" | "resche
     return ({
       sent: "The customer has been emailed.",
       off: "Emails aren't switched on yet, so please let the customer know yourself.",
-      no_address: "No email on file, so please let the customer know by phone or WhatsApp.",
+      no_address: "No email on file, so please let the customer know by phone or text.",
     } as Record<string, string>)[r.status ?? ""] ?? "The email couldn't be sent. Please let the customer know yourself.";
   } catch {
     return "The email couldn't be sent. Please let the customer know yourself.";

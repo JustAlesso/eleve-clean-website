@@ -32,7 +32,7 @@ export default function CustomerPage() {
           </Card>
           <Card title="Booking history">{c.bookings.length ? <div className="space-y-2">{[...c.bookings].sort((a, b) => b.start.localeCompare(a.start)).map((b) => <BookingRow key={b.id} b={b} tz={data.tz} showDate />)}</div> : <Empty>No bookings.</Empty>}</Card>
           {c.quotes.length > 0 && <Card title="Quotes"><div className="space-y-2">{c.quotes.map((q) => <a key={q.id} href={`/admin/quote/?id=${q.id}`} className="flex justify-between rounded-xl border border-ink/10 p-3"><span>{q.ref} · {q.request.business}</span><Badge {...quoteStatus[q.status]} /></a>)}</div></Card>}
-          <p className="text-sm text-muted">Each booking page lists the emails sent for it. WhatsApp messages come in a later phase.</p>
+          <p className="text-sm text-muted">Each booking page lists the emails sent for it.</p>
         </div>
       )}
     </AdminShell>

@@ -26,7 +26,8 @@ function layout(title: string, paragraphs: string[], details: [string, string][]
 ${paragraphs.map((p) => `<p style="margin:0 0 12px;line-height:1.5">${esc(p)}</p>`).join("")}
 ${rows ? `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:8px 0 16px;font-size:15px">${rows}</table>` : ""}
 ${button ? `<p style="margin:20px 0"><a href="${esc(button.href)}" style="background:#0f4c3a;color:#ffffff;text-decoration:none;padding:12px 20px;border-radius:999px;font-weight:700;display:inline-block">${esc(button.label)}</a></p>` : ""}
-<p style="margin:16px 0 0;color:#5b6b66;font-size:14px;line-height:1.5">${esc(footer ?? `Questions? Reply to this email, call ${site.phoneDisplay}, or message us on WhatsApp.`)}</p>
+<p style="margin:16px 0 0;color:#5b6b66;font-size:14px;line-height:1.5">${esc(footer ?? `Questions? Reply to this email, or call or text ${site.phoneDisplay}.`)}</p>
+<p style="margin:8px 0 0;color:#5b6b66;font-size:14px;line-height:1.5"><a href="${esc(site.url)}/eleve-clean.vcf" style="color:#0f4c3a">Save our number</a> so you know it's us when we call.</p>
 </td></tr>
 <tr><td style="padding:16px 24px;background:#f4f7f5;color:#5b6b66;font-size:12px">${esc(site.name)} · ${esc(site.slogan)}</td></tr>
 </table></td></tr></table></body></html>`;

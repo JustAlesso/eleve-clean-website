@@ -1,5 +1,5 @@
 "use client";
-// Add a booking for a customer who called, messaged on WhatsApp or asked in person.
+// Add a booking for a customer who called, texted or asked in person.
 import { useCallback, useEffect, useMemo, useState } from "react";
 import AdminShell from "@/components/admin/AdminShell";
 import { Card, useLoad } from "@/components/admin/ui";
@@ -12,7 +12,7 @@ import type { Slot } from "@/lib/data/types";
 import { fmtTime, fmtDay, dateKey } from "@/lib/time";
 import { go } from "@/lib/nav";
 
-const channels = ["phone", "WhatsApp", "text message", "email", "in person"];
+const channels = ["phone", "text message", "email", "in person"];
 const blank = { name: "", phone: "", email: "", street: "", city: "Phoenixville", zip: "", whatsapp: false, access: "", notes: "" };
 
 export default function NewBooking() {
@@ -116,7 +116,6 @@ function Form({ pricing, schedule, customers }: { pricing: import("@/config/pric
           <Field id="city" label="Town" value={f.city} onChange={upd("city")} />
           <Field id="zip" label="ZIP" value={f.zip} onChange={upd("zip")} inputMode="numeric" maxLength={5} />
         </div>
-        <label className="mt-3 flex items-center gap-2"><input type="checkbox" checked={f.whatsapp} onChange={upd("whatsapp")} className="h-5 w-5" /> Prefers WhatsApp</label>
         <div className="mt-3">
           <label className="label" htmlFor="n-channel">How did they book?</label>
           <select id="n-channel" className="input" value={channel} onChange={(e) => setChannel(e.target.value)}>{channels.map((c) => <option key={c} value={c}>{c[0].toUpperCase() + c.slice(1)}</option>)}</select>

@@ -1,4 +1,5 @@
-import { site, whatsappLink } from "@/config/site";
+import { areas } from "@/config/areas";
+import { site, smsLink } from "@/config/site";
 import { residentialServices, commercialServices, testimonials } from "@/config/content";
 import { HomeScene, OfficeScene } from "@/components/Illustrations";
 import QuickEstimate from "@/components/QuickEstimate";
@@ -8,7 +9,7 @@ import { PhoneIcon, ChatIcon, CheckIcon, CalendarIcon, QuoteIcon, SparkIcon } fr
 
 const steps = [
   { icon: CalendarIcon, title: "Get your estimate", body: "Choose your home size and cleaning type to see a price range instantly. Businesses send a quick quote request." },
-  { icon: CheckIcon, title: "We confirm", body: "We confirm your date, arrival window and final price by email, with WhatsApp updates if you like." },
+  { icon: CheckIcon, title: "We confirm", body: "We confirm your date, arrival window and final price by email." },
   { icon: SparkIcon, title: "Come home to clean", body: "Our team arrives on time, follows your notes, and checks every room before leaving." },
 ];
 
@@ -16,7 +17,7 @@ const promises = [
   "Clear prices confirmed before we start",
   "Your checklist and special requests followed",
   "Easy rescheduling up to 48 hours before",
-  "Reminders by email, and WhatsApp if you choose",
+  "A reminder email the day before",
 ];
 
 export default function Home() {
@@ -41,7 +42,7 @@ export default function Home() {
             </div>
             <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-[15px] font-semibold">
               <a href={`tel:${site.phoneHref}`} className="flex items-center gap-1.5 text-brand-dark"><PhoneIcon className="h-4 w-4" />Call {site.phoneDisplay}</a>
-              <a href={whatsappLink()} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 text-[#178246]"><ChatIcon className="h-4 w-4" />Message on WhatsApp</a>
+              <a href={smsLink()} className="flex items-center gap-1.5 text-brand-dark"><ChatIcon className="h-4 w-4" />Text us</a>
             </div>
           </div>
           <div className="relative">
@@ -106,7 +107,7 @@ export default function Home() {
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="rounded-3xl bg-brand-light p-6"><CalendarIcon className="h-8 w-8 text-brand" /><h3 className="mt-3 font-display text-xl font-extrabold">Book in minutes</h3><p className="mt-1 text-muted">Pick a date and time window online, any time of day.</p></div>
           <div className="rounded-3xl bg-citrus/50 p-6"><QuoteIcon className="h-8 w-8 text-brand-dark" /><h3 className="mt-3 font-display text-xl font-extrabold">Honest quotes</h3><p className="mt-1 text-muted">Commercial and complex jobs are priced after a real review.</p></div>
-          <div className="rounded-3xl bg-citrus/50 p-6"><ChatIcon className="h-8 w-8 text-brand-dark" /><h3 className="mt-3 font-display text-xl font-extrabold">Easy to reach</h3><p className="mt-1 text-muted">Call, email or WhatsApp. A real person replies.</p></div>
+          <div className="rounded-3xl bg-citrus/50 p-6"><ChatIcon className="h-8 w-8 text-brand-dark" /><h3 className="mt-3 font-display text-xl font-extrabold">Easy to reach</h3><p className="mt-1 text-muted">Call, text or send a message. A real person replies.</p></div>
           <div className="rounded-3xl bg-brand-light p-6"><SparkIcon className="h-8 w-8 text-brand" /><h3 className="mt-3 font-display text-xl font-extrabold">Done right</h3><p className="mt-1 text-muted">A room-by-room check before we leave, following your notes.</p></div>
         </div>
       </section>
@@ -118,7 +119,7 @@ export default function Home() {
         <div className="wrap py-14">
           <h2 className="h-section">Serving {site.city} and nearby</h2>
           <ul className="mt-6 flex flex-wrap gap-2">
-            {site.serviceAreas.map((a) => <li key={a} className="rounded-full bg-white px-4 py-2 font-semibold text-brand-dark">{a}</li>)}
+            {areas.map((a) => <li key={a.slug}><a href={`/areas/${a.slug}/`} className="block rounded-full bg-white px-4 py-2 font-semibold text-brand-dark hover:bg-brand hover:text-white">{a.name}</a></li>)}
           </ul>
           <p className="mt-4 text-muted">Nearby but not listed? <a className="font-semibold text-brand-dark underline" href="/contact/">Ask us</a>.</p>
         </div>

@@ -23,7 +23,7 @@ export default function BookingsPage() {
     .sort((a, b) => (f === "past" || f === "cancelled" ? b.start.localeCompare(a.start) : a.start.localeCompare(b.start)));
   return (
     <AdminShell title="Bookings">
-      <a href="/admin/new/" className="btn-brand mb-3 min-h-[40px] px-4 text-sm">+ New booking (phone or WhatsApp)</a>
+      <a href="/admin/new/" className="btn-brand mb-3 min-h-[40px] px-4 text-sm">+ New booking (phone or text)</a>
       <div className="mb-3 flex gap-2 overflow-x-auto pb-1">
         {filters.map((x) => <button key={x.id} onClick={() => setF(x.id)} className={`chip shrink-0 ${f === x.id ? "chip-on" : ""}`}>{x.label}</button>)}
       </div>

@@ -4,7 +4,7 @@ import { publicApi } from "@/lib/api";
 import type { Booking, Slot } from "@/lib/data/types";
 import { defaultPricing, money } from "@/config/pricing";
 import { fmtDate, fmtTime } from "@/lib/time";
-import { site, whatsappLink } from "@/config/site";
+import { site, smsLink } from "@/config/site";
 import SlotPicker, { type Day } from "./SlotPicker";
 
 const statusText: Record<Booking["status"], string> = {
@@ -37,7 +37,7 @@ export default function ManageBooking() {
     load(ref, token);
   }, []);
 
-  if (error) return <div className="card"><p className="text-lg">{error}</p><p className="mt-3 text-muted">Need help? Call {site.phoneDisplay} or <a className="font-semibold underline" href={whatsappLink()}>WhatsApp us</a>.</p></div>;
+  if (error) return <div className="card"><p className="text-lg">{error}</p><p className="mt-3 text-muted">Need help? Call {site.phoneDisplay} or <a className="font-semibold underline" href={smsLink()}>text us</a>.</p></div>;
   if (!state || !ids) return <p className="text-muted">Loading your booking…</p>;
   const b = state.booking, tz = state.timezone;
   const type = defaultPricing.cleaningTypes.find((t) => t.id === b.service.type)?.name ?? "Cleaning";
@@ -83,7 +83,7 @@ export default function ManageBooking() {
             <button className="btn border-2 border-red-700 text-red-800" onClick={() => setMode("cancel")}>Cancel booking</button>
           </div>
         ) : (
-          <p className="card">Your appointment is less than {state.cancelHours} hours away, so changes need a quick call to {site.phoneDisplay} or a <a className="font-semibold underline" href={whatsappLink(`Booking ${b.ref}: I need to make a change`)}>WhatsApp message</a>.</p>
+          <p className="card">Your appointment is less than {state.cancelHours} hours away, so changes need a quick call to {site.phoneDisplay} or a <a className="font-semibold underline" href={smsLink(`Booking ${b.ref}: I need to make a change`)}>text message</a>.</p>
         )
       )}
       {mode === "reschedule" && (

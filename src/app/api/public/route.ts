@@ -68,6 +68,6 @@ export async function POST(req: Request) {
     }
   } catch (e) {
     console.error(e);
-    return NextResponse.json({ ok: false, error: "Something went wrong on our side. Please call or WhatsApp us." }, { status: 500 });
+    return NextResponse.json({ ok: false, error: "Something went wrong on our side. Please call or text us." }, { status: 500 });
   }
 }
