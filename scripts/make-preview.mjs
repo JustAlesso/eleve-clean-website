@@ -9,7 +9,7 @@ const P = "/__ASSET__";
 // The preview is a static copy in demo mode: server API routes can't be part of it.
 fs.renameSync("src/app/api", ".api-aside");
 try {
-  execSync("rm -rf out preview && npx next build", { stdio: "inherit", env: { ...process.env, STATIC_EXPORT: "1", PREVIEW_ASSET_PREFIX: P, NEXT_PUBLIC_SUPABASE_URL: "", NEXT_PUBLIC_SUPABASE_ANON_KEY: "" } });
+  execSync("rm -rf out preview && npx next build", { stdio: "inherit", env: { ...process.env, STATIC_EXPORT: "1", PREVIEW_ASSET_PREFIX: P, NEXT_PUBLIC_SUPABASE_URL: "", NEXT_PUBLIC_SUPABASE_ANON_KEY: "", SUPABASE_URL: "", SUPABASE_ANON_KEY: "", NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "", SUPABASE_PUBLISHABLE_KEY: "" } });
 } finally {
   fs.renameSync(".api-aside", "src/app/api");
 }
