@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { LIVE } from "@/lib/mode";
 import { emailSettings } from "@/lib/email/send";
 import { stripeSettings } from "@/lib/stripe";
+import { chatSettings } from "@/lib/chat/assistant";
 export const dynamic = "force-dynamic";
 const NAMES = [
   "NEXT_PUBLIC_SUPABASE_URL", "SUPABASE_URL",
@@ -29,5 +30,7 @@ export async function GET() {
     paymentsTable = error ? (error.code === "42P01" || /does not exist|schema cache/.test(error.message) ? "missing: run 0004_payments.sql" : "could not read") : "ok";
   } catch { paymentsTable = "could not read"; }
   const payments = { STRIPE_SECRET_KEY: Boolean(st.key), STRIPE_WEBHOOK_SECRET: Boolean(st.webhookSecret), on: st.on, testMode: st.testMode, paymentsTable };
-  return NextResponse.json({ liveModeBuilt: LIVE, settingsSeen: seen, database, emails, payments }, { headers: { "cache-control": "no-store" } });
+  const c = chatSettings();
+  const chat = { ANTHROPIC_API_KEY: c.on, model: c.model };
+  return NextResponse.json({ liveModeBuilt: LIVE, settingsSeen: seen, database, emails, payments, chat }, { headers: { "cache-control": "no-store" } });
 }
