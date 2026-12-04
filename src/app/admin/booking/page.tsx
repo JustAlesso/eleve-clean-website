@@ -4,7 +4,8 @@ import { customerKey } from "@/lib/customers";
 import AdminShell from "@/components/admin/AdminShell";
 import { Badge, bookingStatus, Card, ContactButtons, typeName, useLoad } from "@/components/admin/ui";
 import SlotPicker, { type Day } from "@/components/SlotPicker";
-import { adminNotify, adminRepo, emailLog, type EmailLogRow } from "@/lib/api";
+import { adminNotify, adminPayments, adminRepo, emailLog, recordPayment, removePayment, type AdminPayment, type EmailLogRow } from "@/lib/api";
+import { amountDue, dollars, paidTotal } from "@/lib/payments";
 import { LIVE } from "@/lib/mode";
 import * as core from "@/lib/data/core";
 import type { Booking, Slot } from "@/lib/data/types";
@@ -22,12 +23,12 @@ export default function BookingDetail() {
   }, [id]);
   return (
     <AdminShell title="Booking" back="/admin/bookings/">
-      {!data ? <p className="text-muted">{id === null ? "Loading…" : "Loading…"}</p> : <Detail b={data.b} tz={data.cfg.schedule.timezone} crews={data.cfg.schedule.crews} reload={reload} />}
+      {!data ? <p className="text-muted">{id === null ? "Loading…" : "Loading…"}</p> : <Detail b={data.b} tz={data.cfg.schedule.timezone} crews={data.cfg.schedule.crews} depositPct={data.cfg.pricing.depositPct} reload={reload} />}
     </AdminShell>
   );
 }
 
-function Detail({ b, tz, crews, reload }: { b: Booking; tz: string; crews: number; reload: () => void }) {
+function Detail({ b, tz, crews, depositPct, reload }: { b: Booking; tz: string; crews: number; depositPct: number; reload: () => void }) {
   const [msg, setMsg] = useState("");
   const [price, setPrice] = useState(b.finalPrice != null ? String(b.finalPrice) : b.estimate ? String(b.estimate.total) : "");
   const [notes, setNotes] = useState(b.adminNotes);
@@ -127,6 +128,8 @@ function Detail({ b, tz, crews, reload }: { b: Booking; tz: string; crews: numbe
         <button className="btn-brand mt-4" onClick={() => update({ finalPrice: price ? Number(price) : null, adminNotes: notes }, "Saved.")}>Save</button>
       </Card>
 
+      {LIVE && <Payments b={b} tz={tz} depositPct={depositPct} manageUrl={manageUrl} />}
+
       {LIVE && (
         <Card title="Emails">
           {emails.length ? (
@@ -143,10 +146,59 @@ function Detail({ b, tz, crews, reload }: { b: Booking; tz: string; crews: numbe
   );
 }
 
+function Payments({ b, tz, depositPct, manageUrl }: { b: Booking; tz: string; depositPct: number; manageUrl: string }) {
+  const [list, setList] = useState<AdminPayment[] | null>(null);
+  const [note, setNote] = useState("");
+  const [adding, setAdding] = useState(false);
+  const [amount, setAmount] = useState("");
+  const [method, setMethod] = useState<"cash" | "check" | "other">("cash");
+  const [memo, setMemo] = useState("");
+  const load = () => adminPayments(b.id).then(setList);
+  useEffect(() => { load(); }, [b.id, b.finalPrice]); // eslint-disable-line react-hooks/exhaustive-deps
+  if (!list) return <Card title="Payments"><p className="text-sm text-muted">Loading…</p></Card>;
+  const paid = paidTotal(list);
+  const due = amountDue(b, paid, depositPct);
+  const shown = list.filter((p) => p.status === "paid");
+  const save = async () => {
+    const err = await recordPayment(b.id, Number(amount), method, memo);
+    if (err) return setNote(err);
+    setNote(`Recorded ${dollars(Number(amount))} (${method}).`); setAdding(false); setAmount(""); setMemo(""); load();
+  };
+  return (
+    <Card title="Payments">
+      {note && <p className="mb-3 rounded-lg bg-citrus/50 px-3 py-2 text-sm font-medium" role="status">{note}</p>}
+      <p>Paid so far: <strong>{dollars(paid)}</strong>{b.finalPrice != null && <> of {dollars(b.finalPrice)}</>}{due && <> · <span className="font-semibold">{due.kind === "deposit" ? `Deposit available online: ${dollars(due.amount)}` : `Still due: ${dollars(due.amount)}`}</span></>}</p>
+      {b.finalPrice == null && <p className="mt-1 text-sm text-muted">Set a final price (above) so the customer can pay the full amount online.</p>}
+      {shown.length > 0 && (
+        <ul className="mt-3 space-y-1 text-sm">{shown.map((p) => (
+          <li key={p.id} className="flex flex-wrap items-center gap-2">
+            <span>{p.paidAt ? `${fmtDate(p.paidAt, tz)} ${fmtTime(p.paidAt, tz)}` : ""} · {dollars(p.amount)} · {p.method === "card" ? `card (${p.kind})` : p.method}{p.note ? ` · ${p.note}` : ""}</span>
+            {p.method !== "card" && <button className="text-red-800 underline" onClick={async () => { if (window.confirm("Remove this payment record?") && (await removePayment(p.id))) load(); }}>remove</button>}
+          </li>
+        ))}</ul>
+      )}
+      <div className="mt-4 flex flex-wrap gap-2">
+        {due && b.customer.email && <button className="btn-brand" onClick={async () => setNote(await adminNotify(b.id, "payment"))}>Email a payment link</button>}
+        {due && <button className="btn border-2 border-brand text-brand-dark" onClick={async () => { try { await navigator.clipboard.writeText(manageUrl); setNote("Payment link copied. Paste it into a text message."); } catch { setNote(manageUrl); } }}>Copy payment link</button>}
+        <button className="btn border-2 border-ink/20" onClick={() => setAdding((x) => !x)}>Record cash or check</button>
+      </div>
+      {adding && (
+        <div className="mt-3 grid gap-3 sm:grid-cols-3">
+          <div><label className="label" htmlFor="pay-amt">Amount ($)</label><input id="pay-amt" className="input" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value.replace(/[^\d.]/g, ""))} /></div>
+          <div><label className="label" htmlFor="pay-m">How</label><select id="pay-m" className="input" value={method} onChange={(e) => setMethod(e.target.value as typeof method)}><option value="cash">Cash</option><option value="check">Check</option><option value="other">Other (Zelle, Venmo…)</option></select></div>
+          <div><label className="label" htmlFor="pay-memo">Note (optional)</label><input id="pay-memo" className="input" value={memo} onChange={(e) => setMemo(e.target.value)} /></div>
+          <button className="btn-brand sm:col-span-3 sm:w-fit" onClick={save}>Save payment</button>
+        </div>
+      )}
+      <p className="mt-3 text-xs text-muted">Card payments appear here by themselves. Refunds are done in your Stripe dashboard.</p>
+    </Card>
+  );
+}
+
 function confirmCancel() {
   // In-page confirm would be nicer; native confirm keeps this simple on phones.
   try { return window.confirm("Cancel this booking?"); } catch { return true; }
 }
 
-const emailKinds: Record<string, string> = { received: "Request received", confirmed: "Confirmed", rescheduled: "New time", cancelled: "Cancelled", reminder: "Reminder", owner_new: "Alert to you", owner_rescheduled: "Alert to you", owner_cancelled: "Alert to you" };
+const emailKinds: Record<string, string> = { payment_request: "Payment link", payment_received: "Payment receipt", owner_payment: "Payment alert to you", received: "Request received", confirmed: "Confirmed", rescheduled: "New time", cancelled: "Cancelled", reminder: "Reminder", owner_new: "Alert to you", owner_rescheduled: "Alert to you", owner_cancelled: "Alert to you" };
 const emailStatus: Record<string, string> = { sent: "sent", off: "not sent (emails off)", no_address: "not sent (no email)", failed: "failed" };

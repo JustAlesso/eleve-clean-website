@@ -11,6 +11,8 @@ import type { Repo } from "./data/repo";
 import { manageAvailabilityFor } from "./manageServer";
 import type { NewBooking, QuoteRequest } from "./data/types";
 import type { EstimateInput } from "@/config/pricing";
+import type { PayInfo, Payment } from "./payments";
+export type { PayInfo };
 
 async function post<T>(path: string, body: unknown): Promise<T> {
   try {
@@ -22,6 +24,7 @@ async function post<T>(path: string, body: unknown): Promise<T> {
 }
 
 // ── Public website ─────────────────────────────────────────────
+type ManageViewResult = Awaited<ReturnType<typeof core.manageView>> & { payment?: PayInfo };
 export const publicApi = {
   config: () => (LIVE ? post<Awaited<ReturnType<typeof core.publicConfig>>>("/api/public", { action: "config" }) : core.publicConfig(demoRepo)),
   availability: (service: EstimateInput) =>
@@ -30,8 +33,11 @@ export const publicApi = {
   quote: (q: QuoteRequest) => (LIVE ? post<Awaited<ReturnType<typeof core.createQuote>>>("/api/public", { action: "quote", quote: q }) : core.createQuote(demoRepo, q)),
   message: (m: Parameters<typeof core.createMessage>[1]) =>
     LIVE ? post<Awaited<ReturnType<typeof core.createMessage>>>("/api/public", { action: "message", message: m }) : core.createMessage(demoRepo, m),
-  manageView: (ref: string, token: string) =>
-    LIVE ? post<Awaited<ReturnType<typeof core.manageView>>>("/api/public", { action: "manageView", ref, token }) : core.manageView(demoRepo, ref, token),
+  /** `paid` = the Stripe checkout id when the customer comes back from paying */
+  manageView: (ref: string, token: string, paid = "") =>
+    LIVE ? post<ManageViewResult>("/api/public", { action: "manageView", ref, token, paid }) : (core.manageView(demoRepo, ref, token) as Promise<ManageViewResult>),
+  payStart: (ref: string, token: string) =>
+    LIVE ? post<{ ok: true; url: string } | { ok: false; error: string }>("/api/public", { action: "payStart", ref, token }) : Promise.resolve({ ok: false as const, error: "Card payments work on the live site only." }),
   manageAvailability: (ref: string, token: string) =>
     LIVE
       ? post<{ ok: boolean; days?: Awaited<ReturnType<typeof core.adminAvailability>>; error?: string }>("/api/public", { action: "manageAvailability", ref, token })
@@ -93,12 +99,13 @@ export const adminAuth = {
 };
 
 /** After the owner changes a booking, email the customer (live mode only). Returns a short note for the screen. */
-export async function adminNotify(bookingId: string, kind: "confirmed" | "rescheduled" | "cancelled"): Promise<string> {
+export async function adminNotify(bookingId: string, kind: "confirmed" | "rescheduled" | "cancelled" | "payment"): Promise<string> {
   if (!LIVE) return "In the live site the customer would be emailed now.";
   try {
     const { data } = await browserSupabase().auth.getSession();
     const res = await fetch("/api/admin/notify", { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${data.session?.access_token ?? ""}` }, body: JSON.stringify({ bookingId, kind }) });
-    const r = (await res.json()) as { ok: boolean; status?: string };
+    const r = (await res.json()) as { ok: boolean; status?: string; error?: string };
+    if (!r.ok && r.error) return r.error;
     return ({
       sent: "The customer has been emailed.",
       off: "Emails aren't switched on yet, so please let the customer know yourself.",
@@ -114,4 +121,27 @@ export async function emailLog(bookingId: string): Promise<EmailLogRow[]> {
   if (!LIVE) return [];
   const { data } = await browserSupabase().from("email_log").select("created_at,kind,recipient,status").eq("booking_id", bookingId).order("created_at", { ascending: false }).limit(20);
   return (data as EmailLogRow[]) ?? [];
+}
+
+// ── Payments (admin) ───────────────────────────────────────────
+export type AdminPayment = Payment;
+export async function adminPayments(bookingId: string): Promise<Payment[]> {
+  if (!LIVE) return [];
+  const { data, error } = await browserSupabase().from("payments").select("*").eq("booking_id", bookingId).order("created_at");
+  if (error) return [];
+  return (data as Record<string, unknown>[]).map((r) => ({
+    id: r.id as string, createdAt: r.created_at as string, bookingId: r.booking_id as string, kind: r.kind as Payment["kind"], method: r.method as Payment["method"],
+    amount: Number(r.amount), status: r.status as Payment["status"], paidAt: (r.paid_at as string) ?? null, note: (r.note as string) ?? "",
+  }));
+}
+export async function recordPayment(bookingId: string, amount: number, method: "cash" | "check" | "other", note: string): Promise<string | null> {
+  if (!LIVE) return "Recording payments works on the live site only.";
+  if (!(amount > 0)) return "Enter the amount received.";
+  const { error } = await browserSupabase().from("payments").insert({ booking_id: bookingId, kind: "manual", method, amount, status: "paid", paid_at: new Date().toISOString(), note: note.slice(0, 200) });
+  return error ? (/payments/.test(error.message) && /exist|schema/.test(error.message) ? "The payments table isn't set up yet (run 0004_payments.sql in Supabase)." : "Couldn't save the payment.") : null;
+}
+export async function removePayment(id: string): Promise<boolean> {
+  if (!LIVE) return false;
+  const { error } = await browserSupabase().from("payments").delete().eq("id", id);
+  return !error;
 }

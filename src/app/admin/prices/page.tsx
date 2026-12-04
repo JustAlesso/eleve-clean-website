@@ -49,7 +49,7 @@ export default function PricesPage() {
         </Card>
         <Card title="Estimate range and deposit">
           <div className="flex items-center justify-between gap-3 py-2"><label htmlFor="p-spread">Show estimates as ± this %</label><input id="p-spread" inputMode="numeric" className="input w-20 py-2 text-right" value={Math.round(p.rangeSpread * 100)} onChange={(e) => set({ rangeSpread: Math.min(50, n(e.target.value)) / 100 })} /></div>
-          <div className="flex items-center justify-between gap-3 py-2"><label htmlFor="p-dep">Deposit for first-time bookings (%)</label><input id="p-dep" inputMode="numeric" className="input w-20 py-2 text-right" value={p.depositPct} onChange={(e) => set({ depositPct: Math.min(100, n(e.target.value)) })} /></div>
+          <div className="flex items-center justify-between gap-3 py-2"><label htmlFor="p-dep">Optional online deposit (% of the low estimate, 0 = none)</label><input id="p-dep" inputMode="numeric" className="input w-20 py-2 text-right" value={p.depositPct} onChange={(e) => set({ depositPct: Math.min(100, n(e.target.value)) })} /></div>
         </Card>
         <div className="sticky bottom-20 lg:bottom-4"><button className="btn-brand w-full shadow-lg" onClick={async () => { await adminRepo().saveConfig("pricing", p); setMsg("Prices saved. The website estimates now use them."); window.scrollTo({ top: 0, behavior: "smooth" }); }}>Save prices</button></div>
       </div>

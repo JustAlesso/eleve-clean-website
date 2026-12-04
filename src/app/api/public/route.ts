@@ -7,6 +7,9 @@ import { manageAvailabilityFor } from "@/lib/manageServer";
 import { emailSettings, sendEmail, siteBase, toCustomer } from "@/lib/email/send";
 import { customerEmail, ownerBookingEmail, ownerMessageEmail, ownerQuoteEmail, quoteReceivedEmail } from "@/lib/email/templates";
 import type { Booking } from "@/lib/data/types";
+import { confirmCheckout, payInfo, startPayment } from "@/lib/payServer";
+import { stripeSettings } from "@/lib/stripe";
+import { dollars } from "@/lib/payments";
 
 export const dynamic = "force-dynamic";
 
@@ -26,13 +29,21 @@ export async function POST(req: Request) {
     // emails go out after the change is saved; a failed email never undoes a booking
     const notify = async (b: Booking, kind: "received" | "rescheduled" | "cancelled", ownerWhat?: "new" | "rescheduled" | "cancelled") => {
       const { schedule } = await repo.getConfig();
+      // a cancelled booking that was already paid for needs a refund
+      const paid = kind === "cancelled" ? (await payInfo(db, repo, b)).paid : 0;
+      const custNote = paid ? `You paid ${dollars(paid)} for this booking. We'll refund it to your card.` : "";
+      const ownerNote = paid ? `They had paid ${dollars(paid)}. Please refund it: in Stripe, open Payments, choose the payment, then Refund. Cash or check payments: refund them yourself.` : "";
       await Promise.all([
-        toCustomer(db, b, customerEmail(kind, b, schedule.timezone, base, schedule.cancelHours), kind),
-        ownerWhat ? sendEmail(db, owner, ownerBookingEmail(b, schedule.timezone, base, ownerWhat), { kind: `owner_${ownerWhat}`, bookingId: b.id }) : null,
+        toCustomer(db, b, customerEmail(kind, b, schedule.timezone, base, schedule.cancelHours, custNote), kind),
+        ownerWhat ? sendEmail(db, owner, ownerBookingEmail(b, schedule.timezone, base, ownerWhat, ownerNote), { kind: `owner_${ownerWhat}`, bookingId: b.id }) : null,
       ]);
     };
+    const managedBooking = async () => {
+      const v = await core.manageView(repo, s("ref"), s("token"));
+      return v.ok ? v.booking : null;
+    };
     switch (body.action) {
-      case "config": return NextResponse.json(await core.publicConfig(repo));
+      case "config": return NextResponse.json({ ...(await core.publicConfig(repo)), cardPayments: stripeSettings().on });
       case "availability": return NextResponse.json(await core.availability(repo, body.service as never));
       case "book": {
         const r = await core.createBooking(repo, body.booking as never);
@@ -52,7 +63,18 @@ export async function POST(req: Request) {
         if (r.ok) await sendEmail(db, owner, ownerMessageEmail(r.message, base), { kind: "owner_message" });
         return NextResponse.json(r);
       }
-      case "manageView": return NextResponse.json(await core.manageView(repo, s("ref"), s("token")));
+      case "manageView": {
+        const v = await core.manageView(repo, s("ref"), s("token"));
+        if (!v.ok) return NextResponse.json(v);
+        // coming back from Stripe: record the payment straight away (the webhook may be a moment behind)
+        if (s("paid")) await confirmCheckout(db, repo, s("paid"), base, v.booking.id).catch((e) => console.error("payment check", e));
+        return NextResponse.json({ ...v, payment: await payInfo(db, repo, v.booking) });
+      }
+      case "payStart": {
+        const b = await managedBooking();
+        if (!b) return NextResponse.json({ ok: false, error: "We couldn't find that booking. Please check your link." });
+        return NextResponse.json(await startPayment(db, repo, b, base));
+      }
       case "manageAvailability": return NextResponse.json(await manageAvailabilityFor(repo, s("ref"), s("token")));
       case "manageReschedule": {
         const r = await core.manageReschedule(repo, s("ref"), s("token"), s("start"));
