@@ -1,0 +1,62 @@
+import type { Metadata } from "next";
+import { commercialServices } from "@/config/content";
+import { site } from "@/config/site";
+import PageHero from "@/components/PageHero";
+import CtaBand from "@/components/CtaBand";
+import { OfficeScene } from "@/components/Illustrations";
+import { CheckIcon } from "@/components/Icons";
+
+export const metadata: Metadata = {
+  title: "Commercial & Office Cleaning in Phoenixville, PA",
+  description: "Office and commercial cleaning in Phoenixville and Chester County. Tell us about your facility and get a free, reviewed quote.",
+};
+
+const process = [
+  ["Tell us about your space", "Facility type, size, restrooms and how often you'd like cleaning."],
+  ["We review and walk through", "We look at the details and, for most sites, arrange a short walkthrough."],
+  ["Get a written quote", "A clear scope and price by email. Accept it online when you're ready."],
+  ["Cleaning starts", "On your schedule, including after hours, with one point of contact."],
+];
+
+export default function Commercial() {
+  return (
+    <>
+      <PageHero title={`Commercial cleaning in ${site.city} and ${site.county}`} intro="Every business is different, so we don't guess at prices. Tell us about your facility and we'll send a quote built for it.">
+        <div className="flex flex-wrap gap-3"><a href="/quote/" className="btn-brand">Request a free quote</a><a href={`tel:${site.phoneHref}`} className="btn border-2 border-brand text-brand-dark">Call {site.phoneDisplay}</a></div>
+      </PageHero>
+      <section className="wrap py-16">
+        <h2 className="h-section">Facilities we clean</h2>
+        <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {commercialServices.map((s) => (
+            <article key={s.title} className="card"><h3 className="font-display text-xl font-extrabold">{s.title}</h3><p className="mt-2 text-muted">{s.body}</p></article>
+          ))}
+        </div>
+      </section>
+      <section className="bg-brand text-white">
+        <div className="wrap grid items-center gap-10 py-16 lg:grid-cols-2">
+          <div>
+            <h2 className="h-section">How commercial quotes work</h2>
+            <ol className="mt-8 space-y-6">
+              {process.map(([t, b], i) => (
+                <li key={t} className="flex gap-4">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-citrus font-extrabold text-ink">{i + 1}</span>
+                  <div><h3 className="font-display text-lg font-extrabold">{t}</h3><p className="text-white/80">{b}</p></div>
+                </li>
+              ))}
+            </ol>
+          </div>
+          <OfficeScene className="w-full" />
+        </div>
+      </section>
+      <section className="wrap py-16">
+        <h2 className="h-section">Built for businesses</h2>
+        <ul className="mt-6 grid gap-3 sm:grid-cols-2">
+          {["Flexible schedules, including evenings and weekends", "Written scope of work for every site", "Monthly invoicing on agreed terms", "Secure online payment links", "Supply restocking available", "One contact for questions and changes"].map((x) => (
+            <li key={x} className="flex gap-3 text-lg"><CheckIcon className="mt-1 h-5 w-5 shrink-0 text-brand-mid" />{x}</li>
+          ))}
+        </ul>
+      </section>
+      <CtaBand title="Get a quote for your facility" body="It takes about two minutes. We'll review it and get back to you within one to two business days." />
+    </>
+  );
+}

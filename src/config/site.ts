@@ -1,0 +1,48 @@
+// ─────────────────────────────────────────────────────────────
+// BUSINESS DETAILS — edit this one file to change name, phone,
+// email and service area everywhere on the website.
+// Values marked PLACEHOLDER must be replaced before going live.
+// ─────────────────────────────────────────────────────────────
+export const site = {
+  name: "Creekside Clean Co.", // PLACEHOLDER business name
+  shortName: "Creekside Clean",
+  tagline: "Residential & commercial cleaning in Phoenixville and Chester County",
+  phoneDisplay: "(610) 555-0142", // PLACEHOLDER
+  phoneHref: "+16105550142", // PLACEHOLDER
+  whatsappNumber: "16105550142", // PLACEHOLDER, digits only with country code
+  email: "hello@example.com", // PLACEHOLDER
+  city: "Phoenixville",
+  region: "PA",
+  county: "Chester County",
+  hours: [
+    { days: "Monday – Friday", time: "8:00 AM – 6:00 PM" },
+    { days: "Saturday", time: "9:00 AM – 2:00 PM" },
+    { days: "Sunday", time: "Closed" },
+  ],
+  serviceAreas: [
+    "Phoenixville",
+    "Collegeville",
+    "Royersford",
+    "Spring City",
+    "Oaks",
+    "Audubon",
+    "Malvern",
+    "Paoli",
+    "Wayne",
+    "King of Prussia",
+    "Chester Springs",
+    "Downingtown",
+    "Exton",
+    "West Chester",
+  ],
+  social: {
+    facebook: "",
+    instagram: "",
+    googleBusiness: "",
+  },
+  // true while names/numbers above are still placeholders
+  isPlaceholder: true,
+};
+
+export const whatsappLink = (text = "Hi! I'd like to ask about cleaning services.") =>
+  `https://wa.me/${site.whatsappNumber}?text=${encodeURIComponent(text)}`;
