@@ -1,5 +1,5 @@
 -- ÉLEVÉ Clean & Co. database: bookings, quotes, messages, settings, admins.
--- Run once in Supabase: Dashboard → SQL Editor → paste this file → Run.
+-- Run in Supabase: Dashboard → SQL Editor → paste this file → Run. Safe to run more than once.
 
 create extension if not exists btree_gist;
 
@@ -85,8 +85,13 @@ alter table bookings enable row level security;
 alter table quotes enable row level security;
 alter table messages enable row level security;
 
+drop policy if exists "admins read admins" on admins;
 create policy "admins read admins" on admins for select using (is_admin());
+drop policy if exists "admins all settings" on settings;
 create policy "admins all settings" on settings for all using (is_admin()) with check (is_admin());
+drop policy if exists "admins all bookings" on bookings;
 create policy "admins all bookings" on bookings for all using (is_admin()) with check (is_admin());
+drop policy if exists "admins all quotes" on quotes;
 create policy "admins all quotes" on quotes for all using (is_admin()) with check (is_admin());
+drop policy if exists "admins all messages" on messages;
 create policy "admins all messages" on messages for all using (is_admin()) with check (is_admin());
