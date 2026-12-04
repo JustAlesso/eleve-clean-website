@@ -37,7 +37,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     slogan: site.slogan,
     url: site.url,
     // phone and email are only published once they are the real ones
-    ...(site.isPlaceholder ? {} : { telephone: site.phoneHref, email: site.email }),
+    ...(site.isPlaceholder ? {} : { telephone: site.phoneHref }),
+    ...(site.email ? { email: site.email } : {}),
     areaServed: areas.map((a) => ({ "@type": "City", name: `${a.name}, PA` })),
     address: { "@type": "PostalAddress", addressLocality: site.city, addressRegion: site.region, postalCode: "19460", addressCountry: "US" },
     openingHoursSpecification: openingHours,

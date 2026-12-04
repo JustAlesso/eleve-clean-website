@@ -95,7 +95,7 @@ function Editor({ q, tz, reload }: { q: Quote; tz: string; reload: () => void })
         <Card title="Quote preview">
           <div className="rounded-xl border border-ink/15 p-5">
             <p className="font-display text-2xl font-black tracking-wide">ÉLEVÉ <span className="text-base font-semibold">Clean &amp; Co.</span></p>
-            <p className="text-sm text-muted">{site.phoneDisplay} · {site.email}</p>
+            <p className="text-sm text-muted">{[site.phoneDisplay, site.email].filter(Boolean).join(" · ")}</p>
             <p className="mt-4 font-bold">Quote {q.ref} for {r.business}</p>
             <p className="text-sm text-muted">{r.street}, {r.city} {r.zip}{validUntil && ` · valid until ${fmtDay(validUntil, { month: "long", day: "numeric", year: "numeric" })}`}</p>
             <table className="mt-4 w-full text-left"><tbody>

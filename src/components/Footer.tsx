@@ -33,7 +33,7 @@ export default function Footer() {
           <h3 className="font-bold">Get in touch</h3>
           <ul className="mt-3 space-y-2 text-white/80">
             <li><a href={`tel:${site.phoneHref}`}>{site.phoneDisplay}</a></li>
-            <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
+            {site.email && <li><a href={`mailto:${site.email}`}>{site.email}</a></li>}
             <li><a href={whatsappLink()} target="_blank" rel="noopener noreferrer">WhatsApp us</a></li>
             <li>{site.city}, {site.region} · {site.county}</li>
           </ul>

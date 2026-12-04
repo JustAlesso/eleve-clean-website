@@ -14,7 +14,8 @@ export default function Contact() {
         <div className="space-y-3">
           <a href={`tel:${site.phoneHref}`} className={row}><PhoneIcon className="h-6 w-6 text-brand" />{site.phoneDisplay}</a>
           <a href={whatsappLink()} target="_blank" rel="noopener noreferrer" className={row}><ChatIcon className="h-6 w-6 text-[#178246]" />Message us on WhatsApp</a>
-          <a href={`mailto:${site.email}`} className={row}><MailIcon className="h-6 w-6 text-brand" />{site.email}</a>
+          <a href="/eleve-clean.vcf" download className="block px-1 text-sm font-semibold text-brand-dark underline">Save our number to your contacts, so you know it's us when we call</a>
+          {site.email && <a href={`mailto:${site.email}`} className={row}><MailIcon className="h-6 w-6 text-brand" />{site.email}</a>}
           <div className={row}><PinIcon className="h-6 w-6 text-brand" />{site.city}, {site.region} · {site.county}</div>
           <div className="rounded-2xl bg-brand-light p-5">
             <h2 className="font-display text-lg font-extrabold">Office hours</h2>
