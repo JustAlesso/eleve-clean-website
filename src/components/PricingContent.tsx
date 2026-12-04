@@ -10,7 +10,7 @@ export default function PricingContent() {
   const example = (type: "standard" | "deep" | "move") => estimate({ type, sizeBand: "m", bedrooms: 3, bathrooms: 2, frequency: "once", extras: [] }, pricing);
   return (
     <>
-      <PageHero title="Pricing and packages" intro="Simple starting prices for homes, with discounts for recurring cleans. Commercial and complex jobs are quoted after review.">
+      <PageHero title="Pricing and packages" intro="Simple starting prices for homes. Commercial and complex jobs are quoted after review.">
         <SampleNotice className="inline-block" sample={pricing.isSample} />
       </PageHero>
       <section className="wrap py-16">
@@ -33,27 +33,12 @@ export default function PricingContent() {
         </div>
       </section>
       <section className="bg-brand-light">
-        <div className="wrap grid gap-10 py-16 lg:grid-cols-3">
+        <div className="wrap grid items-center gap-6 py-14 md:grid-cols-[minmax(0,1fr)_auto]">
           <div>
-            <h2 className="font-display text-2xl font-extrabold">Recurring discounts</h2>
-            <ul className="mt-4 divide-y divide-brand/15">
-              {pricing.frequencies.map((f) => <li key={f.id} className="flex justify-between py-3"><span>{f.label}</span><span className="font-bold">{f.discountPct ? `${f.discountPct}% off` : "Standard rate"}</span></li>)}
-            </ul>
+            <h2 className="font-display text-2xl font-extrabold">Your exact price in about a minute</h2>
+            <p className="mt-2 max-w-2xl text-muted">Your price depends on your home's size, bedrooms and bathrooms, how often you'd like us to come (recurring cleans cost less), and any extras such as inside the oven or fridge. Choose these when you get your estimate and the total updates as you go.</p>
           </div>
-          <div>
-            <h2 className="font-display text-2xl font-extrabold">Home size and rooms</h2>
-            <ul className="mt-4 divide-y divide-brand/15">
-              <li className="flex justify-between py-3"><span>Each extra bedroom</span><span className="font-bold tabular-nums">+{money(pricing.perBedroom)}</span></li>
-              <li className="flex justify-between py-3"><span>Each extra bathroom</span><span className="font-bold tabular-nums">+{money(pricing.perBathroom)}</span></li>
-              {pricing.sizeBands.map((b) => <li key={b.id} className="flex justify-between gap-3 py-3"><span>{b.label}</span><span className="whitespace-nowrap font-bold tabular-nums">{b.quoteOnly ? "Quote" : b.add ? `+${money(b.add)}` : "Included"}</span></li>)}
-            </ul>
-          </div>
-          <div>
-            <h2 className="font-display text-2xl font-extrabold">Extras</h2>
-            <ul className="mt-4 divide-y divide-brand/15">
-              {pricing.extras.map((x) => <li key={x.id} className="flex justify-between gap-3 py-3"><span>{x.label}</span><span className="font-bold tabular-nums">+{money(x.price)}</span></li>)}
-            </ul>
-          </div>
+          <a href="/book/" className="btn-brand">Get my estimate</a>
         </div>
       </section>
       <section className="wrap py-16">
