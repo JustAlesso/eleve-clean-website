@@ -13,7 +13,7 @@ export default function CustomerPage() {
     if (email === null) return null;
     const r = adminRepo();
     const [b, q, cfg] = await Promise.all([r.listBookings(), r.listQuotes(), r.getConfig()]);
-    return { c: summarize(b, q).find((x) => x.email === email) ?? null, tz: cfg.schedule.timezone };
+    return { c: summarize(b, q).find((x) => x.key === email) ?? null, tz: cfg.schedule.timezone };
   }, [email]);
   const c = data?.c;
   return (
@@ -22,7 +22,7 @@ export default function CustomerPage() {
         <div className="space-y-4">
           <Card>
             <h2 className="font-display text-2xl font-extrabold">{c.name}</h2>
-            <p className="text-muted">{c.email} · {c.phone} · {c.town}</p>
+            <p className="text-muted">{[c.email, c.phone, c.town].filter(Boolean).join(" · ")}</p>
             <div className="mt-3"><ContactButtons phone={c.phone} email={c.email} name={c.name} /></div>
             <div className="mt-4 grid grid-cols-3 gap-2 text-center">
               <div className="rounded-xl bg-brand-light p-3"><p className="text-xs font-semibold text-muted">Bookings</p><p className="text-xl font-extrabold">{c.bookings.length}</p></div>

@@ -37,7 +37,7 @@ function Dashboard({ bookings, quotes, messages, tz }: { bookings: import("@/lib
   ];
   return (
     <div className="space-y-4">
-      <p className="text-muted">{fmtDay(today)}</p>
+      <div className="flex items-center justify-between gap-3"><p className="text-muted">{fmtDay(today)}</p><a href="/admin/new/" className="btn-brand min-h-[40px] px-4 text-sm">+ New booking</a></div>
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {stats.map((s) => (
           <a key={s.label} href={s.href} className={`rounded-2xl p-4 ${s.hot ? "bg-citrus" : "border border-ink/10 bg-white"}`}>

@@ -11,7 +11,7 @@ export type Fail = { ok: false; error: string; code?: "slot_taken" | "not_found"
 const isEmail = (s: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test((s || "").trim());
 const digits = (s: string) => (s || "").replace(/\D/g, "");
 
-function cleanCustomer(c: Customer): Customer | null {
+function cleanCustomer(c: Customer, needEmail = true): Customer | null {
   const out = {
     name: String(c?.name ?? "").trim().slice(0, 120),
     email: String(c?.email ?? "").trim().toLowerCase().slice(0, 200),
@@ -21,7 +21,7 @@ function cleanCustomer(c: Customer): Customer | null {
     zip: String(c?.zip ?? "").trim().slice(0, 10),
     whatsapp: Boolean(c?.whatsapp),
   };
-  if (!out.name || !isEmail(out.email) || digits(out.phone).length < 10 || !out.street || !/^\d{5}$/.test(out.zip)) return null;
+  if (!out.name || (needEmail || out.email ? !isEmail(out.email) : false) || digits(out.phone).length < 10 || !out.street || !/^\d{5}$/.test(out.zip)) return null;
   return out;
 }
 
@@ -45,8 +45,8 @@ export async function availability(repo: Repo, service: EstimateInput, now = new
 }
 
 export async function createBooking(repo: Repo, input: NewBooking, now = new Date(), source: Booking["source"] = "web", quoteId: string | null = null, overrideMinutes?: number, finalPrice: number | null = null): Promise<{ ok: true; booking: Booking } | Fail> {
-  const customer = cleanCustomer(input.customer);
-  if (!customer) return { ok: false, code: "invalid", error: "Please check your name, email, phone, address and ZIP code." };
+  const customer = cleanCustomer(input.customer, source === "web");
+  if (!customer) return { ok: false, code: "invalid", error: source === "web" ? "Please check your name, email, phone, address and ZIP code." : "Please check the name, phone (with area code), street address and 5-digit ZIP. Email is optional, but must be valid if given." };
   const { pricing, schedule } = await repo.getConfig();
   const service = input.service;
   const minutes = overrideMinutes ?? jobMinutes(service, pricing);
@@ -179,4 +179,18 @@ export async function convertQuote(repo: Repo, quoteId: string, start: string, m
   );
   if (res.ok) await repo.updateQuote(q.id, { status: "accepted", bookingId: res.booking.id });
   return res;
+}
+
+// ── Bookings the owner enters (phone, WhatsApp, in person) ──────────
+export type AdminBookingInput = NewBooking & { minutes?: number; finalPrice?: number | null; channel?: string };
+export async function createAdminBooking(repo: Repo, input: AdminBookingInput, now = new Date()) {
+  const minutes = input.minutes && input.minutes >= 30 ? Math.round(input.minutes / 15) * 15 : undefined;
+  const price = input.finalPrice != null && Number.isFinite(input.finalPrice) && input.finalPrice >= 0 ? input.finalPrice : null;
+  const r = await createBooking(repo, input, now, "admin", null, minutes, price);
+  if (r.ok && input.channel) {
+    const adminNotes = `Booked by ${input.channel}.`;
+    await repo.updateBooking(r.booking.id, { adminNotes });
+    return { ok: true as const, booking: { ...r.booking, adminNotes } };
+  }
+  return r;
 }

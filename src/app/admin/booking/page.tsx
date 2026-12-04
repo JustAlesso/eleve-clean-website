@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import { customerKey } from "@/lib/customers";
 import AdminShell from "@/components/admin/AdminShell";
 import { Badge, bookingStatus, Card, ContactButtons, typeName, useLoad } from "@/components/admin/ui";
 import SlotPicker, { type Day } from "@/components/SlotPicker";
@@ -85,10 +86,10 @@ function Detail({ b, tz, crews, reload }: { b: Booking; tz: string; crews: numbe
       <div className="grid gap-4 lg:grid-cols-2">
         <Card title="Customer">
           <p>{b.customer.street}, {b.customer.city} {b.customer.zip}</p>
-          <p className="mt-1">{b.customer.phone} · {b.customer.email}</p>
+          <p className="mt-1">{[b.customer.phone, b.customer.email].filter(Boolean).join(" · ")}</p>
           {b.customer.whatsapp && <p className="mt-1 text-sm text-[#178246]">Wants WhatsApp updates</p>}
           <div className="mt-3"><ContactButtons phone={b.customer.phone} email={b.customer.email} name={b.customer.name} /></div>
-          <a className="mt-3 inline-block text-sm font-semibold text-brand-dark underline" href={`/admin/customer/?email=${encodeURIComponent(b.customer.email)}`}>Customer history</a>
+          <a className="mt-3 inline-block text-sm font-semibold text-brand-dark underline" href={`/admin/customer/?email=${encodeURIComponent(customerKey(b.customer))}`}>Customer history</a>
         </Card>
         <Card title="The job">
           <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
