@@ -46,8 +46,8 @@ export default function Home() {
             </div>
           </div>
           <div className="relative">
-            <Photo photo={photos.livingRoom} eager credit={false} imgClassName="aspect-[4/5] rounded-t-[999px] rounded-b-[2rem] shadow-[0_40px_80px_-40px_rgba(20,41,31,0.55)] sm:aspect-[5/5] lg:aspect-[4/5]" />
-            <div className="relative -mt-28 px-3 sm:-mt-40 sm:px-10 lg:-ml-16 lg:-mt-48 lg:mr-16 lg:px-0">
+            <Photo photo={photos.livingRoom} eager credit={false} imgClassName="aspect-[4/5] rounded-t-[999px] rounded-b-[2rem] shadow-[0_40px_80px_-40px_rgba(20,41,31,0.55)] sm:aspect-square lg:aspect-[20/19]" />
+            <div className="relative -mt-28 px-3 sm:-mt-40 sm:px-10 lg:-ml-6 lg:-mt-60 lg:mr-10 lg:px-0">
               <QuickEstimate />
             </div>
           </div>

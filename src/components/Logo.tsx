@@ -18,7 +18,7 @@ export default function Logo({ light = false }: { light?: boolean }) {
   return (
     <span className="flex items-center gap-3">
       <LogoMark light={light} />
-      <span className="flex flex-col leading-none">
+      <span className="flex flex-col whitespace-nowrap leading-none">
         <span className={`font-display text-[1.6rem] font-semibold tracking-[0.16em] ${light ? "text-ivory" : "text-brand"}`}>{site.shortName}</span>
         <span className={`mt-1 text-[10px] font-medium tracking-[0.34em] ${light ? "text-gold" : "text-gold-dark"}`}>CLEAN &amp; CO.</span>
       </span>

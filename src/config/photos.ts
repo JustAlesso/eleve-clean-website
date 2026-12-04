@@ -11,7 +11,7 @@ const u = (id: string, w = 1600) => `https://images.unsplash.com/${id}?fm=jpg&q=
 export const photos = {
   livingRoom: {
     src: u("photo-1616047006789-b7af5afb8c20"),
-    alt: "A calm, freshly tidied living room with a tan leather sofa in soft daylight",
+    alt: "A calm, freshly tidied living room with a tan sofa, plants and soft daylight",
     credit: { name: "Spacejoy", href: "https://unsplash.com/photos/living-room-with-tan-leather-sectional-sofa-umAXneH4GhA" },
   },
   kitchen: {
@@ -21,7 +21,7 @@ export const photos = {
   },
   bathroom: {
     src: u("photo-1507652313519-d4e9174996dd"),
-    alt: "A serene white bathroom with a freestanding tub, plants and fresh towels",
+    alt: "A serene white bathroom with a freestanding tub and a palm",
     credit: { name: "Jared Rice", href: "https://unsplash.com/photos/white-ceramic-bathtub-PibraWHb4h8" },
   },
   bedroom: {
@@ -31,7 +31,7 @@ export const photos = {
   },
   boardroom: {
     src: u("photo-1497366811353-6870744d04b2"),
-    alt: "A spacious, sunlit meeting room with a clean table and chairs",
+    alt: "A bright, spacious meeting room with a clean table and chairs",
     credit: { name: "Nastuh Abootalebi", href: "https://unsplash.com/photos/photo-of-dining-table-and-chairs-inside-room-eHD8Y1Znfpk" },
   },
   officeHall: {
