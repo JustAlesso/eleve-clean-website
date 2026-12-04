@@ -17,11 +17,11 @@ export default function Contact() {
           <a href="/eleve-clean.vcf" download className="block px-1 text-sm font-semibold text-brand-dark underline">Save our number to your contacts, so you know it's us when we call</a>
           {site.email && <a href={`mailto:${site.email}`} className={row}><MailIcon className="h-6 w-6 text-brand" />{site.email}</a>}
           <div className={row}><PinIcon className="h-6 w-6 text-brand" />{site.city}, {site.region} · {site.county}</div>
-          <div className="rounded-2xl bg-brand-light p-5">
+          <div className="rounded-2xl border border-gold/40 bg-gold-soft p-5">
             <h2 className="font-display text-lg font-extrabold">Office hours</h2>
             <ul className="mt-2 space-y-1">{site.hours.map((h) => <li key={h.days} className="flex justify-between gap-4"><span>{h.days}</span><span className="font-semibold">{h.time}</span></li>)}</ul>
           </div>
-          <div className="rounded-2xl bg-brand-light p-5">
+          <div className="rounded-2xl border border-gold/40 bg-gold-soft p-5">
             <h2 className="font-display text-lg font-extrabold">Service area</h2>
             <p className="mt-2 text-muted">{areas.map((a, i) => <span key={a.slug}>{i > 0 && ", "}<a className="underline" href={`/areas/${a.slug}/`}>{a.name}</a></span>)}.</p>
           </div>

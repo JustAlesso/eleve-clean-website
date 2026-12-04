@@ -27,14 +27,14 @@ export default function Residential() {
       </PageHero>
       <section className="wrap grid gap-6 py-16 md:grid-cols-2">
         {residentialServices.map((s, i) => (
-          <article key={s.title} id={ids[i]} className="card scroll-mt-32">
+          <article key={s.title} id={ids[i]} className="card-champagne scroll-mt-32">
             <h2 className="font-display text-3xl font-semibold text-brand">{s.title}</h2>
             <p className="mt-2 font-light text-muted">{s.body}</p>
-            <div className="mt-4 flex flex-wrap gap-2">{s.tags.map((t) => <span key={t} className="rounded-full border border-brand/15 px-3 py-1 text-sm text-brand">{t}</span>)}</div>
+            <div className="mt-4 flex flex-wrap gap-2">{s.tags.map((t) => <span key={t} className="tag-gold">{t}</span>)}</div>
           </article>
         ))}
       </section>
-      <section className="border-y border-brand/10 bg-white">
+      <section className="border-y border-gold/40 bg-champagne">
         <div className="wrap grid items-start gap-10 py-16 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
           <div>
             <h2 className="h-section text-brand">What's included in a standard clean</h2>

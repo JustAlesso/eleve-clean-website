@@ -55,14 +55,15 @@ export default function Home() {
       </section>
 
       {/* PROMISE STRIP */}
-      <section className="border-y border-brand/10 bg-white">
+      <section className="border-y border-gold/40 bg-champagne">
         <ul className="wrap grid gap-x-8 gap-y-3 py-6 text-[15px] text-brand sm:grid-cols-2 lg:grid-cols-4">
           {promises.map((p) => <li key={p} className="flex items-center gap-3"><span className="h-1.5 w-1.5 shrink-0 rotate-45 bg-gold" />{p}</li>)}
         </ul>
       </section>
 
       {/* TWO PATHS */}
-      <section className="wrap py-20 lg:py-28">
+      <section className="bg-gradient-to-b from-ivory via-gold-soft/70 to-ivory">
+      <div className="wrap py-20 lg:py-28">
         <p className="eyebrow">Our services</p>
         <h2 className="mt-4 h-section max-w-2xl text-brand">Two ways we care for your space</h2>
         <div className="mt-12 grid gap-8 md:grid-cols-2">
@@ -70,11 +71,11 @@ export default function Home() {
             { href: "/residential/", photo: photos.bedroom, title: "For your home", body: "Regular, deep and move-out cleaning with an instant online estimate and easy booking.", items: residentialServices, cta: "Explore home cleaning" },
             { href: "/commercial/", photo: photos.boardroom, title: "For your business", body: "Offices, retail, medical and more. Tell us about your space and we'll send a tailored quote after review.", items: commercialServices, cta: "Explore commercial cleaning" },
           ].map((c) => (
-            <a key={c.href} href={c.href} className="group overflow-hidden rounded-[2rem] bg-white shadow-[0_1px_2px_rgba(20,41,31,0.05)] ring-1 ring-brand/10 transition duration-500 hover:shadow-[0_30px_60px_-30px_rgba(20,41,31,0.35)]">
+            <a key={c.href} href={c.href} className="group overflow-hidden rounded-[2rem] bg-white shadow-[0_20px_50px_-30px_rgba(168,134,78,0.5)] ring-1 ring-gold/40 transition duration-500 hover:ring-gold hover:shadow-[0_30px_60px_-30px_rgba(168,134,78,0.6)]">
               <div className="overflow-hidden">
                 <Photo photo={c.photo} credit={false} sizes={1200} imgClassName="aspect-[16/10] transition duration-700 group-hover:scale-[1.03]" />
               </div>
-              <div className="p-7 sm:p-9">
+              <div className="border-t-[3px] border-gold bg-gradient-to-b from-gold-soft to-white p-7 sm:p-9">
                 <h3 className="font-display text-3xl font-semibold text-brand">{c.title}</h3>
                 <p className="mt-3 font-light text-muted">{c.body}</p>
                 <ul className="mt-5 grid gap-2 text-[15px]">{c.items.slice(0, 3).map((s) => <li key={s.title} className="flex gap-2.5"><CheckIcon className="h-5 w-5 shrink-0 text-gold-dark" />{s.title}</li>)}</ul>
@@ -83,10 +84,11 @@ export default function Home() {
             </a>
           ))}
         </div>
+      </div>
       </section>
 
       {/* GALLERY */}
-      <section className="bg-ivory-deep/70">
+      <section className="bg-champagne">
         <div className="wrap py-20 lg:py-28">
           <div className="grid gap-6 lg:grid-cols-[1fr_1.4fr] lg:items-end">
             <div>
@@ -102,9 +104,9 @@ export default function Home() {
               { p: photos.livingRoom, label: "Living spaces" },
               { p: photos.officeHall, label: "Workplaces" },
             ].map(({ p, label }, i) => (
-              <div key={label} className={`relative overflow-hidden rounded-[1.5rem] ${i % 2 ? "lg:mt-12" : ""}`}>
+              <div key={label} className={`relative overflow-hidden rounded-[1.5rem] ring-1 ring-gold/50 shadow-[0_20px_40px_-25px_rgba(168,134,78,0.6)] ${i % 2 ? "lg:mt-12" : ""}`}>
                 <Photo photo={p} credit={false} sizes={800} imgClassName="aspect-[3/4]" />
-                <span className="absolute bottom-3 left-3 rounded-full bg-ivory/90 px-3 py-1 text-xs font-medium uppercase tracking-[0.18em] text-brand backdrop-blur">{label}</span>
+                <span className="absolute bottom-3 left-3 rounded-full bg-gold px-3 py-1 text-xs font-medium uppercase tracking-[0.18em] text-ink">{label}</span>
               </div>
             ))}
           </div>
@@ -145,7 +147,7 @@ export default function Home() {
               ["Easy to reach", "Call, text or send a message. A real person replies."],
               ["Done right", "A room-by-room check before we leave, following your notes."],
             ].map(([t, b]) => (
-              <div key={t} className="border-l border-gold pl-5">
+              <div key={t} className="rounded-2xl border border-gold/40 bg-gold-soft p-5">
                 <dt className="font-display text-2xl font-semibold text-brand">{t}</dt>
                 <dd className="mt-1.5 font-light text-muted">{b}</dd>
               </div>
@@ -157,12 +159,12 @@ export default function Home() {
       <Testimonials items={testimonials} />
 
       {/* SERVICE AREA */}
-      <section className="border-t border-brand/10 bg-white">
+      <section className="border-t border-gold/40 bg-champagne">
         <div className="wrap py-16 lg:py-20">
           <p className="eyebrow">Where we work</p>
           <h2 className="mt-4 h-section text-brand">Serving {site.city} and nearby</h2>
           <ul className="mt-8 flex flex-wrap gap-2.5">
-            {areas.map((a) => <li key={a.slug}><a href={`/areas/${a.slug}/`} className="block rounded-full border border-brand/15 px-4 py-2 text-[15px] text-brand transition hover:border-brand hover:bg-brand hover:text-ivory">{a.name}</a></li>)}
+            {areas.map((a) => <li key={a.slug}><a href={`/areas/${a.slug}/`} className="block rounded-full border border-gold/50 bg-white px-4 py-2 text-[15px] text-brand transition hover:border-gold hover:bg-gold hover:text-ink">{a.name}</a></li>)}
           </ul>
           <p className="mt-5 font-light text-muted">Nearby but not listed? <a className="text-brand underline underline-offset-4" href="/contact/">Ask us</a>.</p>
         </div>

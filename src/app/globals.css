@@ -18,11 +18,16 @@ h1, h2, h3 { letter-spacing: -0.01em; line-height: 1.08; }
   .btn-brand { @apply btn bg-brand text-ivory shadow-[0_8px_24px_-12px_rgba(20,41,31,0.6)] hover:bg-brand-dark; }
   .btn-ghost { @apply btn border border-current bg-transparent hover:bg-white/10; }
   .btn-outline { @apply btn border border-brand/40 text-brand hover:border-brand hover:bg-brand hover:text-ivory; }
-  .card { @apply rounded-2xl border border-brand/10 bg-white p-6 shadow-[0_1px_2px_rgba(20,41,31,0.04)]; }
+  .card { @apply rounded-2xl border border-gold/30 bg-white p-6 shadow-[0_1px_2px_rgba(20,41,31,0.04)]; }
+  /* service / category card: white with a champagne edge and a gold line on top */
+  .card-champagne { @apply relative overflow-hidden rounded-[1.75rem] border border-gold/40 bg-gradient-to-b from-gold-soft to-white p-7 shadow-[0_20px_50px_-30px_rgba(168,134,78,0.45)] before:absolute before:inset-x-0 before:top-0 before:h-[3px] before:bg-gradient-to-r before:from-gold-light before:via-gold before:to-gold-light; }
+  /* warm champagne section background */
+  .bg-champagne { @apply bg-gradient-to-b from-gold-soft via-[#f5ecdc] to-gold-soft; }
+  .tag-gold { @apply rounded-full border border-gold/40 bg-gold-soft px-3 py-1 text-sm text-gold-dark; }
   .label { @apply mb-1.5 block text-sm font-medium text-ink; }
   .input { @apply block w-full rounded-xl border border-ink/20 bg-white px-4 py-3 text-base text-ink placeholder:text-muted/70 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20; }
   .chip { @apply inline-flex min-h-[44px] cursor-pointer select-none items-center justify-center rounded-xl border border-ink/15 bg-white px-4 text-sm font-medium text-ink transition hover:border-brand/60; }
-  .chip-on { @apply border-brand bg-brand-light text-brand-dark ring-1 ring-brand; }
+  .chip-on { @apply border-gold-dark bg-gold-soft text-brand-dark ring-1 ring-gold-dark; }
   .h-section { @apply font-display text-[2.1rem] font-semibold leading-[1.05] sm:text-5xl; }
   /* small spaced capitals above headings */
   .eyebrow { @apply text-xs font-medium uppercase tracking-[0.28em] text-gold-dark; }

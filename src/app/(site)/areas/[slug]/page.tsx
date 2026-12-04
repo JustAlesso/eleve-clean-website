@@ -57,7 +57,7 @@ export default async function AreaPage({ params }: { params: Promise<{ slug: str
         <h2 className="h-section text-brand">Home cleaning in {a.name}</h2>
         <div className="mt-8 grid gap-6 md:grid-cols-2">
           {residentialServices.map((s) => (
-            <article key={s.title} className="card">
+            <article key={s.title} className="card-champagne">
               <h3 className="font-display text-xl font-extrabold">{s.title}</h3>
               <p className="mt-2 text-muted">{s.body}</p>
             </article>
@@ -66,7 +66,7 @@ export default async function AreaPage({ params }: { params: Promise<{ slug: str
         <p className="mt-6"><a className="font-semibold text-brand-dark underline" href="/residential/">See what's included in every clean</a> · <a className="font-semibold text-brand-dark underline" href="/pricing/">Pricing</a></p>
       </section>
 
-      <section className="bg-brand-light">
+      <section className="bg-champagne">
         <div className="wrap py-14">
           <h2 className="h-section text-brand">Commercial cleaning in {a.name}</h2>
           <p className="mt-3 max-w-2xl text-lg text-muted">Tell us about your space and we'll send a written quote, after a walkthrough if needed. Nothing is booked until you accept it.</p>
@@ -83,7 +83,7 @@ export default async function AreaPage({ params }: { params: Promise<{ slug: str
         </ol>
       </section>
 
-      <section className="bg-brand-light">
+      <section className="bg-champagne">
         <div className="wrap py-14">
           <h2 className="h-section text-brand">Questions from {a.name} customers</h2>
           <div className="mt-6 space-y-3">
@@ -96,7 +96,7 @@ export default async function AreaPage({ params }: { params: Promise<{ slug: str
       <section className="wrap py-14">
         <h2 className="h-section text-brand">We also clean in</h2>
         <ul className="mt-6 flex flex-wrap gap-2">
-          {others(a).map((o) => <li key={o.slug}><a href={`/areas/${o.slug}/`} className="block rounded-full bg-brand-light px-4 py-2 font-semibold text-brand-dark hover:bg-brand hover:text-white">{o.name}</a></li>)}
+          {others(a).map((o) => <li key={o.slug}><a href={`/areas/${o.slug}/`} className="block rounded-full border border-gold/50 bg-white px-4 py-2 text-brand hover:bg-gold hover:text-ink">{o.name}</a></li>)}
         </ul>
       </section>
 
