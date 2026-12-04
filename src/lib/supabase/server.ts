@@ -3,7 +3,8 @@
 import { createClient } from "@supabase/supabase-js";
 import { supabaseRepo } from "../data/supabaseRepo";
 export function serverRepo() {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL, key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const url = process.env.SUPABASE_PUBLIC_URL || process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL;
+  const key = (process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SECRET_KEY || "").trim();
   if (!url || !key) throw new Error("Supabase is not configured on the server");
   return supabaseRepo(createClient(url, key, { auth: { persistSession: false } }));
 }
