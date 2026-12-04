@@ -16,7 +16,7 @@ export default function CustomersPage() {
       <input className="input mb-4" placeholder="Search customers" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search customers" />
       {!data ? <p className="text-muted">Loading…</p> : list.length ? (
         <div className="space-y-2">{list.map((c) => (
-          <a key={c.email} href={`/admin/customer/?email=${encodeURIComponent(c.email)}`} className="flex items-center gap-3 rounded-xl border border-ink/10 bg-white p-3 hover:border-brand">
+          <a key={c.key} href={`/admin/customer/?email=${encodeURIComponent(c.key)}`} className="flex items-center gap-3 rounded-xl border border-ink/10 bg-white p-3 hover:border-brand">
             <div className="min-w-0 flex-1">
               <p className="truncate font-bold">{c.name} {c.commercial && <Badge label="Commercial" cls="bg-sky-100 text-sky-900" />}</p>
               <p className="truncate text-sm text-muted">{c.town} · {c.phone}</p>

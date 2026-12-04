@@ -84,3 +84,35 @@ describe("pricing", () => {
     expect(estimate({ ...input, type: "post-construction" }).kind).toBe("quote");
   });
 });
+
+describe("bookings the owner enters", () => {
+  it("allows no email, confirms straight away, and records how they booked", async () => {
+    const { createAdminBooking, createBooking } = await import("@/lib/data/core");
+    const { defaultSchedule } = await import("@/lib/data/types");
+    const { defaultPricing } = await import("@/config/pricing");
+    const rows: any[] = [];
+    const repo: any = {
+      getConfig: async () => ({ pricing: defaultPricing, schedule: defaultSchedule }),
+      bookingsBetween: async () => rows,
+      insertBooking: async (b: any) => { rows.push(b); return "ok"; },
+      updateBooking: async (id: string, p: any) => { Object.assign(rows.find((r) => r.id === id), p); return "ok"; },
+    };
+    const now = new Date("2027-03-01T12:00:00Z"); // Monday
+    const customer = { name: "Pat Phone", email: "", phone: "610-555-0100", street: "2 Main St", city: "Phoenixville", zip: "19460", whatsapp: false };
+    const service = { type: "standard", sizeBand: "s", bedrooms: 1, bathrooms: 1, frequency: "once", extras: [] } as any;
+    // next morning, inside the 24h lead time customers get
+    const start = "2027-03-02T14:00:00.000Z";
+    const web = await createBooking(repo, { start, customer, service, access: "", notes: "" }, now);
+    expect(web.ok).toBe(false);
+    const r = await createAdminBooking(repo, { start, customer, service, access: "", notes: "", channel: "phone", minutes: 150, finalPrice: 120 }, now);
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.booking.status).toBe("confirmed");
+    expect(r.booking.source).toBe("admin");
+    expect(r.booking.adminNotes).toBe("Booked by phone.");
+    expect(r.booking.finalPrice).toBe(120);
+    expect(Date.parse(r.booking.end) - Date.parse(r.booking.start)).toBe(150 * 60_000);
+    const bad = await createAdminBooking(repo, { start: "2027-03-03T14:00:00.000Z", customer: { ...customer, email: "not-an-email" }, service, access: "", notes: "" }, now);
+    expect(bad.ok).toBe(false);
+  });
+});

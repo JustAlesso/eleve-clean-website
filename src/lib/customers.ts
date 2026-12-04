@@ -1,12 +1,15 @@
 import type { Booking, Quote } from "./data/types";
-export type CustomerSummary = { email: string; name: string; phone: string; town: string; bookings: Booking[]; quotes: Quote[]; spent: number; lastVisit: string | null; nextVisit: string | null; commercial: boolean };
+export type CustomerSummary = { key: string; email: string; name: string; phone: string; town: string; bookings: Booking[]; quotes: Quote[]; spent: number; lastVisit: string | null; nextVisit: string | null; commercial: boolean };
 
-/** Customers are grouped by email address across bookings and quotes. */
+/** One customer = one email address, or one phone number for customers booked without an email. */
+export const customerKey = (c: { email: string; phone: string }) => (c.email ? c.email.toLowerCase() : "tel:" + c.phone.replace(/\D/g, "").slice(-10));
+
+/** Customers are grouped by email address (or phone) across bookings and quotes. */
 export function summarize(bookings: Booking[], quotes: Quote[], now = new Date().toISOString()): CustomerSummary[] {
   const map = new Map<string, CustomerSummary>();
   const get = (email: string, name: string, phone: string, town: string, commercial: boolean) => {
-    const k = email.toLowerCase();
-    if (!map.has(k)) map.set(k, { email: k, name, phone, town, bookings: [], quotes: [], spent: 0, lastVisit: null, nextVisit: null, commercial });
+    const k = customerKey({ email, phone });
+    if (!map.has(k)) map.set(k, { key: k, email: email.toLowerCase(), name, phone, town, bookings: [], quotes: [], spent: 0, lastVisit: null, nextVisit: null, commercial });
     return map.get(k)!;
   };
   for (const b of bookings) {

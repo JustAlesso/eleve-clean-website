@@ -10,7 +10,7 @@ export default function Done({ title, reference, manage, children }: { title: st
       {children}
       {!LIVE && (
         <p className="mt-4 rounded-lg bg-citrus/40 px-4 py-3 text-sm text-ink">
-          Demo mode: this was saved in this browser only and was <strong>not sent</strong> to the business. You can see it in the <a className="font-semibold underline" href="/admin/">demo admin dashboard</a>. No emails are sent yet.
+          Demo mode: this was saved in this browser only and was <strong>not sent</strong> to the business. You can see it in the <a className="font-semibold underline" href="/admin/">demo admin dashboard</a>. No emails were sent.
         </p>
       )}
       <div className="mt-6 flex flex-wrap justify-center gap-3">

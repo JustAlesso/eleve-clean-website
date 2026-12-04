@@ -1,9 +1,11 @@
 "use client";
 import { useEffect, useState } from "react";
+import { customerKey } from "@/lib/customers";
 import AdminShell from "@/components/admin/AdminShell";
 import { Badge, bookingStatus, Card, ContactButtons, typeName, useLoad } from "@/components/admin/ui";
 import SlotPicker, { type Day } from "@/components/SlotPicker";
-import { adminRepo } from "@/lib/api";
+import { adminNotify, adminRepo, emailLog, type EmailLogRow } from "@/lib/api";
+import { LIVE } from "@/lib/mode";
 import * as core from "@/lib/data/core";
 import type { Booking, Slot } from "@/lib/data/types";
 import { defaultPricing, money } from "@/config/pricing";
@@ -34,9 +36,12 @@ function Detail({ b, tz, crews, reload }: { b: Booking; tz: string; crews: numbe
   const [slot, setSlot] = useState<Slot | null>(null);
   const repo = adminRepo();
 
-  const update = async (patch: Partial<Booking>, okMsg: string) => {
+  const [emails, setEmails] = useState<EmailLogRow[]>([]);
+  useEffect(() => { emailLog(b.id).then(setEmails); }, [b.id, b.status, b.start]);
+  const update = async (patch: Partial<Booking>, okMsg: string, email?: "confirmed" | "cancelled") => {
     const r = await repo.updateBooking(b.id, patch);
-    setMsg(r === "conflict" ? "That change would overlap another job for this crew." : okMsg);
+    if (r === "conflict") { setMsg("That change would overlap another job for this crew."); return reload(); }
+    setMsg(okMsg + (email ? " " + (await adminNotify(b.id, email)) : ""));
     reload();
   };
   const startMove = async () => {
@@ -46,7 +51,7 @@ function Detail({ b, tz, crews, reload }: { b: Booking; tz: string; crews: numbe
   const doMove = async () => {
     if (!slot) return;
     const r = await core.adminReschedule(repo, b.id, slot.start);
-    setMsg(r.ok ? `Moved to ${fmtDate(r.booking.start, tz)} at ${fmtTime(r.booking.start, tz)}. Let the customer know.` : r.error);
+    setMsg(r.ok ? `Moved to ${fmtDate(r.booking.start, tz)} at ${fmtTime(r.booking.start, tz)}. ${await adminNotify(b.id, "rescheduled")}` : r.error);
     setMoving(false);
     reload();
   };
@@ -67,10 +72,10 @@ function Detail({ b, tz, crews, reload }: { b: Booking; tz: string; crews: numbe
           <Badge {...bookingStatus[b.status]} />
         </div>
         <div className="mt-4 flex flex-wrap gap-2">
-          {b.status === "requested" && <button className="btn-brand" onClick={() => update({ status: "confirmed", finalPrice: price ? Number(price) : null }, "Confirmed. (Automatic confirmation emails come in the next phase.)")}>Confirm booking</button>}
+          {b.status === "requested" && <button className="btn-brand" onClick={() => update({ status: "confirmed", finalPrice: price ? Number(price) : null }, "Confirmed.", "confirmed")}>Confirm booking</button>}
           {(b.status === "requested" || b.status === "confirmed") && <button className="btn border-2 border-brand text-brand-dark" onClick={startMove}>Reschedule</button>}
           {b.status === "confirmed" && <button className="btn border-2 border-ink/20" onClick={() => update({ status: "completed", finalPrice: price ? Number(price) : b.finalPrice }, "Marked as completed.")}>Mark completed</button>}
-          {(b.status === "requested" || b.status === "confirmed") && <button className="btn border-2 border-red-700 text-red-800" onClick={() => confirmCancel() && update({ status: "cancelled" }, "Booking cancelled. The time is free again.")}>Cancel</button>}
+          {(b.status === "requested" || b.status === "confirmed") && <button className="btn border-2 border-red-700 text-red-800" onClick={() => confirmCancel() && update({ status: "cancelled" }, "Booking cancelled. The time is free again.", "cancelled")}>Cancel</button>}
           {b.status === "cancelled" && <button className="btn border-2 border-ink/20" onClick={() => update({ status: "confirmed" }, "Booking restored.")}>Restore</button>}
         </div>
       </Card>
@@ -85,10 +90,10 @@ function Detail({ b, tz, crews, reload }: { b: Booking; tz: string; crews: numbe
       <div className="grid gap-4 lg:grid-cols-2">
         <Card title="Customer">
           <p>{b.customer.street}, {b.customer.city} {b.customer.zip}</p>
-          <p className="mt-1">{b.customer.phone} · {b.customer.email}</p>
+          <p className="mt-1">{[b.customer.phone, b.customer.email].filter(Boolean).join(" · ")}</p>
           {b.customer.whatsapp && <p className="mt-1 text-sm text-[#178246]">Wants WhatsApp updates</p>}
           <div className="mt-3"><ContactButtons phone={b.customer.phone} email={b.customer.email} name={b.customer.name} /></div>
-          <a className="mt-3 inline-block text-sm font-semibold text-brand-dark underline" href={`/admin/customer/?email=${encodeURIComponent(b.customer.email)}`}>Customer history</a>
+          <a className="mt-3 inline-block text-sm font-semibold text-brand-dark underline" href={`/admin/customer/?email=${encodeURIComponent(customerKey(b.customer))}`}>Customer history</a>
         </Card>
         <Card title="The job">
           <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
@@ -123,8 +128,16 @@ function Detail({ b, tz, crews, reload }: { b: Booking; tz: string; crews: numbe
         <button className="btn-brand mt-4" onClick={() => update({ finalPrice: price ? Number(price) : null, adminNotes: notes }, "Saved.")}>Save</button>
       </Card>
 
+      {LIVE && (
+        <Card title="Emails">
+          {emails.length ? (
+            <ul className="space-y-1 text-sm">{emails.map((e, i) => <li key={i}>{fmtDate(e.created_at, tz)} {fmtTime(e.created_at, tz)} · {emailKinds[e.kind] ?? e.kind} · {e.recipient || "no address"} · <span className={e.status === "sent" ? "text-[#178246]" : "text-red-800"}>{emailStatus[e.status] ?? e.status}</span></li>)}</ul>
+          ) : <p className="text-sm text-muted">No emails for this booking yet.</p>}
+        </Card>
+      )}
+
       <Card title="Customer's self-service link">
-        <p className="text-sm text-muted">The customer can view, reschedule or cancel (more than the allowed hours before) at this link. It will be included in their confirmation email.</p>
+        <p className="text-sm text-muted">The customer can view, reschedule or cancel (more than the allowed hours before) at this link. It is included in every email they get from you.</p>
         <p className="mt-2 break-all rounded-lg bg-ink/[0.04] p-2 text-sm">{manageUrl}</p>
       </Card>
     </div>
@@ -135,3 +148,6 @@ function confirmCancel() {
   // In-page confirm would be nicer; native confirm keeps this simple on phones.
   try { return window.confirm("Cancel this booking?"); } catch { return true; }
 }
+
+const emailKinds: Record<string, string> = { received: "Request received", confirmed: "Confirmed", rescheduled: "New time", cancelled: "Cancelled", reminder: "Reminder", owner_new: "Alert to you", owner_rescheduled: "Alert to you", owner_cancelled: "Alert to you" };
+const emailStatus: Record<string, string> = { sent: "sent", off: "not sent (emails off)", no_address: "not sent (no email)", failed: "failed" };
