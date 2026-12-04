@@ -8,7 +8,7 @@ export default function Faq() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />
-      <PageHero title="Frequently asked questions" intro="Can't find your answer? Call, text or message us." />
+      <PageHero eyebrow="Questions" title="Frequently asked questions" intro="Can't find your answer? Call, text or message us." />
       <section className="wrap max-w-3xl py-14">
         <div className="divide-y divide-brand/15 rounded-2xl border border-brand/15 bg-white">
           {faqs.map((f) => (

@@ -2,16 +2,16 @@ import { site, smsLink } from "@/config/site";
 import Logo from "./Logo";
 export default function Footer() {
   return (
-    <footer className="bg-brand-dark text-white">
+    <footer className="bg-brand-dark text-ivory">
       <div className="wrap grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-4">
         <div>
           <Logo light />
-          <p className="mt-4 max-w-xs text-lg font-semibold text-white">{site.slogan}</p>
-          <p className="mt-2 max-w-xs text-white/75">{site.tagline}.</p>
+          <p className="mt-6 max-w-xs font-display text-2xl italic leading-snug text-ivory">{site.slogan}</p>
+          <p className="mt-3 max-w-xs text-sm font-light text-ivory/65">{site.tagline}.</p>
         </div>
         <div>
-          <h3 className="font-bold">Services</h3>
-          <ul className="mt-3 space-y-2 text-white/80">
+          <h3 className="eyebrow text-gold">Services</h3>
+          <ul className="mt-4 space-y-2.5 font-light text-ivory/80">
             <li><a href="/residential/">House cleaning</a></li>
             <li><a href="/residential/#deep">Deep cleaning</a></li>
             <li><a href="/residential/#move">Move-in / move-out</a></li>
@@ -20,8 +20,8 @@ export default function Footer() {
           </ul>
         </div>
         <div>
-          <h3 className="font-bold">Company</h3>
-          <ul className="mt-3 space-y-2 text-white/80">
+          <h3 className="eyebrow text-gold">Company</h3>
+          <ul className="mt-4 space-y-2.5 font-light text-ivory/80">
             <li><a href="/about/">About us</a></li>
             <li><a href="/reviews/">Reviews</a></li>
             <li><a href="/areas/">Areas we serve</a></li>
@@ -30,8 +30,8 @@ export default function Footer() {
           </ul>
         </div>
         <div>
-          <h3 className="font-bold">Get in touch</h3>
-          <ul className="mt-3 space-y-2 text-white/80">
+          <h3 className="eyebrow text-gold">Get in touch</h3>
+          <ul className="mt-4 space-y-2.5 font-light text-ivory/80">
             <li><a href={`tel:${site.phoneHref}`}>{site.phoneDisplay}</a></li>
             {site.email && <li><a href={`mailto:${site.email}`}>{site.email}</a></li>}
             <li><a href={smsLink()}>Text us</a></li>
@@ -39,8 +39,8 @@ export default function Footer() {
           </ul>
         </div>
       </div>
-      <div className="border-t border-white/10">
-        <div className="wrap flex flex-col gap-2 py-5 text-sm text-white/60 sm:flex-row sm:justify-between">
+      <div className="border-t border-ivory/10">
+        <div className="wrap flex flex-col gap-2 py-5 text-sm text-ivory/50 sm:flex-row sm:justify-between">
           <span>© {new Date().getFullYear()} {site.name}</span>
           <span>Serving {site.city} and {site.county}, Pennsylvania</span>
         </div>

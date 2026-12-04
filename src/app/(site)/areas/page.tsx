@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 export default function Areas() {
   return (
     <>
-      <PageHero title="Areas we serve" intro={`We're based in ${site.city} and clean homes and businesses in these towns. Nearby but not listed? Ask us.`} />
+      <PageHero eyebrow="Service area" title="Areas we serve" intro={`We're based in ${site.city} and clean homes and businesses in these towns. Nearby but not listed? Ask us.`} />
       <section className="wrap py-14">
         <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {areas.map((a) => (

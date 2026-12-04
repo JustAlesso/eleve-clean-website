@@ -1,16 +1,17 @@
 import { areas } from "@/config/areas";
 import { site, smsLink } from "@/config/site";
 import { residentialServices, commercialServices, testimonials } from "@/config/content";
-import { HomeScene, OfficeScene } from "@/components/Illustrations";
+import { photos } from "@/config/photos";
+import Photo from "@/components/Photo";
 import QuickEstimate from "@/components/QuickEstimate";
 import CtaBand from "@/components/CtaBand";
 import Testimonials from "@/components/Testimonials";
-import { PhoneIcon, ChatIcon, CheckIcon, CalendarIcon, QuoteIcon, SparkIcon } from "@/components/Icons";
+import { PhoneIcon, ChatIcon, CheckIcon } from "@/components/Icons";
 
 const steps = [
-  { icon: CalendarIcon, title: "Get your estimate", body: "Choose your home size and cleaning type to see a price range instantly. Businesses send a quick quote request." },
-  { icon: CheckIcon, title: "We confirm", body: "We confirm your date, arrival window and final price by email." },
-  { icon: SparkIcon, title: "Come home to clean", body: "Our team arrives on time, follows your notes, and checks every room before leaving." },
+  { title: "Get your estimate", body: "Choose your home size and cleaning type to see a price range instantly. Businesses send a quick quote request." },
+  { title: "We confirm", body: "We confirm your date, arrival window and final price by email." },
+  { title: "Come home to clean", body: "Our team arrives on time, follows your notes, and checks every room before leaving." },
 ];
 
 const promises = [
@@ -24,71 +25,106 @@ export default function Home() {
   return (
     <>
       {/* HERO */}
-      <section className="relative overflow-hidden bg-brand-light">
-        <div className="wrap grid items-center gap-10 py-10 sm:py-14 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:py-20">
+      <section className="relative overflow-hidden">
+        <div className="wrap grid items-center gap-12 pb-12 pt-10 sm:pt-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-16 lg:pb-24 lg:pt-20">
           <div>
-            <p className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1 text-sm font-semibold text-brand-dark">
-              <span className="h-2 w-2 rounded-full bg-brand-mid" /> Now booking in {site.city} & {site.county}
-            </p>
-            <h1 className="mt-5 font-display text-[2.6rem] font-black leading-[1.03] text-ink sm:text-6xl">
-              {site.slogan}
+            <p className="eyebrow">Residential &amp; commercial cleaning · {site.city}, {site.region}</p>
+            <div className="rule-gold mt-5" />
+            <h1 className="mt-6 font-display text-[2.9rem] font-semibold leading-[0.98] text-brand sm:text-7xl">
+              Elevating the spaces you <em className="font-medium text-gold-dark">live</em> and <em className="font-medium text-gold-dark">work</em> in.
             </h1>
-            <p className="mt-5 max-w-xl text-lg text-muted sm:text-xl">
-              {site.name} provides residential and commercial cleaning across {site.city}, Collegeville, Malvern and the rest of {site.county}. See your home cleaning price in seconds and book online.
+            <p className="mt-6 max-w-xl text-lg font-light leading-relaxed text-muted sm:text-xl">
+              Thoughtful, detail-led cleaning for homes and workplaces across {site.city}, Collegeville, Malvern and the rest of {site.county}. See your home cleaning price in seconds and book online.
             </p>
-            <div className="mt-7 flex flex-wrap gap-3">
-              <a href="/book/" className="btn-brand text-lg">Book now</a>
-              <a href="/quote/" className="btn border-2 border-brand text-lg text-brand-dark hover:bg-white">Get a free quote</a>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <a href="/book/" className="btn-brand px-8 text-base">Book a clean</a>
+              <a href="/quote/" className="btn-outline px-8 text-base">Request a quote</a>
             </div>
-            <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-[15px] font-semibold">
-              <a href={`tel:${site.phoneHref}`} className="flex items-center gap-1.5 text-brand-dark"><PhoneIcon className="h-4 w-4" />Call {site.phoneDisplay}</a>
-              <a href={smsLink()} className="flex items-center gap-1.5 text-brand-dark"><ChatIcon className="h-4 w-4" />Text us</a>
+            <div className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-[15px]">
+              <a href={`tel:${site.phoneHref}`} className="flex items-center gap-2 text-brand"><PhoneIcon className="h-4 w-4 text-gold-dark" />{site.phoneDisplay}</a>
+              <a href={smsLink()} className="flex items-center gap-2 text-brand"><ChatIcon className="h-4 w-4 text-gold-dark" />Text us</a>
             </div>
           </div>
           <div className="relative">
-            <HomeScene className="w-full drop-shadow-sm" />
-            <div className="relative -mt-16 px-2 sm:-mt-24 sm:px-8 lg:-mt-32 lg:px-6">
+            <Photo photo={photos.livingRoom} eager credit={false} imgClassName="aspect-[4/5] rounded-t-[999px] rounded-b-[2rem] shadow-[0_40px_80px_-40px_rgba(20,41,31,0.55)] sm:aspect-[5/5] lg:aspect-[4/5]" />
+            <div className="relative -mt-28 px-3 sm:-mt-40 sm:px-10 lg:-ml-16 lg:-mt-48 lg:mr-16 lg:px-0">
               <QuickEstimate />
             </div>
           </div>
         </div>
       </section>
 
+      {/* PROMISE STRIP */}
+      <section className="border-y border-brand/10 bg-white">
+        <ul className="wrap grid gap-x-8 gap-y-3 py-6 text-[15px] text-brand sm:grid-cols-2 lg:grid-cols-4">
+          {promises.map((p) => <li key={p} className="flex items-center gap-3"><span className="h-1.5 w-1.5 shrink-0 rotate-45 bg-gold" />{p}</li>)}
+        </ul>
+      </section>
+
       {/* TWO PATHS */}
-      <section className="wrap py-16 lg:pt-24">
-        <h2 className="h-section max-w-2xl">Two ways we help</h2>
-        <div className="mt-8 grid gap-6 md:grid-cols-2">
-          <a href="/residential/" className="group overflow-hidden rounded-3xl border border-brand/15 bg-white transition hover:border-brand">
-            <div className="bg-brand-light p-4"><HomeScene className="mx-auto h-48 w-auto" /></div>
-            <div className="p-6">
-              <h3 className="font-display text-2xl font-extrabold">For your home</h3>
-              <p className="mt-2 text-muted">Regular, deep and move-out cleaning with an instant online estimate and easy booking.</p>
-              <ul className="mt-4 grid gap-1.5 text-[15px]">{residentialServices.slice(0, 3).map((s) => <li key={s.title} className="flex gap-2"><CheckIcon className="h-5 w-5 shrink-0 text-brand-mid" />{s.title}</li>)}</ul>
-              <span className="mt-5 inline-flex font-bold text-brand-dark group-hover:underline">See home cleaning →</span>
+      <section className="wrap py-20 lg:py-28">
+        <p className="eyebrow">Our services</p>
+        <h2 className="mt-4 h-section max-w-2xl text-brand">Two ways we care for your space</h2>
+        <div className="mt-12 grid gap-8 md:grid-cols-2">
+          {[
+            { href: "/residential/", photo: photos.bedroom, title: "For your home", body: "Regular, deep and move-out cleaning with an instant online estimate and easy booking.", items: residentialServices, cta: "Explore home cleaning" },
+            { href: "/commercial/", photo: photos.boardroom, title: "For your business", body: "Offices, retail, medical and more. Tell us about your space and we'll send a tailored quote after review.", items: commercialServices, cta: "Explore commercial cleaning" },
+          ].map((c) => (
+            <a key={c.href} href={c.href} className="group overflow-hidden rounded-[2rem] bg-white shadow-[0_1px_2px_rgba(20,41,31,0.05)] ring-1 ring-brand/10 transition duration-500 hover:shadow-[0_30px_60px_-30px_rgba(20,41,31,0.35)]">
+              <div className="overflow-hidden">
+                <Photo photo={c.photo} credit={false} sizes={1200} imgClassName="aspect-[16/10] transition duration-700 group-hover:scale-[1.03]" />
+              </div>
+              <div className="p-7 sm:p-9">
+                <h3 className="font-display text-3xl font-semibold text-brand">{c.title}</h3>
+                <p className="mt-3 font-light text-muted">{c.body}</p>
+                <ul className="mt-5 grid gap-2 text-[15px]">{c.items.slice(0, 3).map((s) => <li key={s.title} className="flex gap-2.5"><CheckIcon className="h-5 w-5 shrink-0 text-gold-dark" />{s.title}</li>)}</ul>
+                <span className="mt-7 inline-flex items-center gap-2 text-sm font-medium uppercase tracking-[0.18em] text-brand">{c.cta} <span className="transition group-hover:translate-x-1">→</span></span>
+              </div>
+            </a>
+          ))}
+        </div>
+      </section>
+
+      {/* GALLERY */}
+      <section className="bg-ivory-deep/70">
+        <div className="wrap py-20 lg:py-28">
+          <div className="grid gap-6 lg:grid-cols-[1fr_1.4fr] lg:items-end">
+            <div>
+              <p className="eyebrow">The ÉLEVÉ standard</p>
+              <h2 className="mt-4 h-section text-brand">Spaces that feel lighter the moment you walk in.</h2>
             </div>
-          </a>
-          <a href="/commercial/" className="group overflow-hidden rounded-3xl border border-brand/15 bg-white transition hover:border-brand">
-            <div className="bg-brand p-4"><OfficeScene className="mx-auto h-48 w-auto" /></div>
-            <div className="p-6">
-              <h3 className="font-display text-2xl font-extrabold">For your business</h3>
-              <p className="mt-2 text-muted">Offices, retail, medical and more. Tell us about your space and we'll send a tailored quote after review.</p>
-              <ul className="mt-4 grid gap-1.5 text-[15px]">{commercialServices.slice(0, 3).map((s) => <li key={s.title} className="flex gap-2"><CheckIcon className="h-5 w-5 shrink-0 text-brand-mid" />{s.title}</li>)}</ul>
-              <span className="mt-5 inline-flex font-bold text-brand-dark group-hover:underline">See commercial cleaning →</span>
-            </div>
-          </a>
+            <p className="max-w-xl text-lg font-light text-muted lg:justify-self-end">Kitchens that gleam, bathrooms that feel like a retreat, bedrooms ready to rest in and workplaces that make a good first impression. This is the finish we work to on every visit.</p>
+          </div>
+          <div className="mt-12 grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
+            {[
+              { p: photos.kitchen, label: "Kitchens" },
+              { p: photos.bathroom, label: "Bathrooms" },
+              { p: photos.livingRoom, label: "Living spaces" },
+              { p: photos.officeHall, label: "Workplaces" },
+            ].map(({ p, label }, i) => (
+              <div key={label} className={`relative overflow-hidden rounded-[1.5rem] ${i % 2 ? "lg:mt-12" : ""}`}>
+                <Photo photo={p} credit={false} sizes={800} imgClassName="aspect-[3/4]" />
+                <span className="absolute bottom-3 left-3 rounded-full bg-ivory/90 px-3 py-1 text-xs font-medium uppercase tracking-[0.18em] text-brand backdrop-blur">{label}</span>
+              </div>
+            ))}
+          </div>
+          <p className="mt-6 text-[11px] tracking-wide text-muted/80">
+            Illustrative photos from Unsplash by {[photos.kitchen, photos.bathroom, photos.livingRoom, photos.officeHall].map((p, i, a) => <span key={i}><a className="underline decoration-muted/30 underline-offset-2" href={p.credit!.href} rel="noopener" target="_blank">{p.credit!.name}</a>{i < a.length - 1 ? ", " : "."}</span>)}
+          </p>
         </div>
       </section>
 
       {/* HOW IT WORKS */}
-      <section className="bg-brand text-white">
-        <div className="wrap py-16">
-          <h2 className="h-section">How it works</h2>
-          <ol className="mt-10 grid gap-8 md:grid-cols-3">
+      <section className="bg-brand text-ivory">
+        <div className="wrap py-20 lg:py-28">
+          <p className="eyebrow text-gold">Simple from the start</p>
+          <h2 className="mt-4 h-section">How it works</h2>
+          <ol className="mt-14 grid gap-10 md:grid-cols-3 md:gap-12">
             {steps.map((s, i) => (
-              <li key={s.title} className="relative">
-                <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-citrus text-ink"><s.icon className="h-7 w-7" /></div>
-                <h3 className="mt-4 font-display text-xl font-extrabold">{i + 1}. {s.title}</h3>
-                <p className="mt-2 text-white/80">{s.body}</p>
+              <li key={s.title} className="border-t border-ivory/15 pt-6">
+                <span className="font-display text-5xl font-medium italic text-gold">0{i + 1}</span>
+                <h3 className="mt-4 font-display text-2xl font-semibold">{s.title}</h3>
+                <p className="mt-2 font-light text-ivory/75">{s.body}</p>
               </li>
             ))}
           </ol>
@@ -96,32 +132,39 @@ export default function Home() {
       </section>
 
       {/* PROMISES */}
-      <section className="wrap grid items-center gap-10 py-16 lg:grid-cols-2">
+      <section className="wrap grid items-center gap-12 py-20 lg:grid-cols-2 lg:gap-20 lg:py-28">
+        <Photo photo={photos.bathroom} sizes={1200} imgClassName="aspect-[4/5] rounded-[2rem] sm:aspect-[5/4] lg:aspect-[4/5]" />
         <div>
-          <h2 className="h-section">What you can count on</h2>
-          <p className="mt-3 max-w-lg text-lg text-muted">We're a local {site.city} team. These are the standards every visit is held to.</p>
-          <ul className="mt-6 grid gap-3">
-            {promises.map((p) => <li key={p} className="flex items-start gap-3 text-lg"><span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-citrus"><CheckIcon className="h-4 w-4" /></span>{p}</li>)}
-          </ul>
-        </div>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div className="rounded-3xl bg-brand-light p-6"><CalendarIcon className="h-8 w-8 text-brand" /><h3 className="mt-3 font-display text-xl font-extrabold">Book in minutes</h3><p className="mt-1 text-muted">Pick a date and time window online, any time of day.</p></div>
-          <div className="rounded-3xl bg-citrus/50 p-6"><QuoteIcon className="h-8 w-8 text-brand-dark" /><h3 className="mt-3 font-display text-xl font-extrabold">Honest quotes</h3><p className="mt-1 text-muted">Commercial and complex jobs are priced after a real review.</p></div>
-          <div className="rounded-3xl bg-citrus/50 p-6"><ChatIcon className="h-8 w-8 text-brand-dark" /><h3 className="mt-3 font-display text-xl font-extrabold">Easy to reach</h3><p className="mt-1 text-muted">Call, text or send a message. A real person replies.</p></div>
-          <div className="rounded-3xl bg-brand-light p-6"><SparkIcon className="h-8 w-8 text-brand" /><h3 className="mt-3 font-display text-xl font-extrabold">Done right</h3><p className="mt-1 text-muted">A room-by-room check before we leave, following your notes.</p></div>
+          <p className="eyebrow">Our promise</p>
+          <h2 className="mt-4 h-section text-brand">What you can count on</h2>
+          <p className="mt-4 max-w-lg text-lg font-light text-muted">We're a local, owner-run {site.city} team. These are the standards every visit is held to.</p>
+          <dl className="mt-10 grid gap-8 sm:grid-cols-2">
+            {[
+              ["Book in minutes", "Pick a date and time window online, any time of day."],
+              ["Honest quotes", "Commercial and complex jobs are priced after a real review."],
+              ["Easy to reach", "Call, text or send a message. A real person replies."],
+              ["Done right", "A room-by-room check before we leave, following your notes."],
+            ].map(([t, b]) => (
+              <div key={t} className="border-l border-gold pl-5">
+                <dt className="font-display text-2xl font-semibold text-brand">{t}</dt>
+                <dd className="mt-1.5 font-light text-muted">{b}</dd>
+              </div>
+            ))}
+          </dl>
         </div>
       </section>
 
       <Testimonials items={testimonials} />
 
       {/* SERVICE AREA */}
-      <section className="bg-brand-light">
-        <div className="wrap py-14">
-          <h2 className="h-section">Serving {site.city} and nearby</h2>
-          <ul className="mt-6 flex flex-wrap gap-2">
-            {areas.map((a) => <li key={a.slug}><a href={`/areas/${a.slug}/`} className="block rounded-full bg-white px-4 py-2 font-semibold text-brand-dark hover:bg-brand hover:text-white">{a.name}</a></li>)}
+      <section className="border-t border-brand/10 bg-white">
+        <div className="wrap py-16 lg:py-20">
+          <p className="eyebrow">Where we work</p>
+          <h2 className="mt-4 h-section text-brand">Serving {site.city} and nearby</h2>
+          <ul className="mt-8 flex flex-wrap gap-2.5">
+            {areas.map((a) => <li key={a.slug}><a href={`/areas/${a.slug}/`} className="block rounded-full border border-brand/15 px-4 py-2 text-[15px] text-brand transition hover:border-brand hover:bg-brand hover:text-ivory">{a.name}</a></li>)}
           </ul>
-          <p className="mt-4 text-muted">Nearby but not listed? <a className="font-semibold text-brand-dark underline" href="/contact/">Ask us</a>.</p>
+          <p className="mt-5 font-light text-muted">Nearby but not listed? <a className="text-brand underline underline-offset-4" href="/contact/">Ask us</a>.</p>
         </div>
       </section>
 

@@ -15,8 +15,8 @@ export default function QuickEstimate() {
   const href = `/book/?type=${type}&beds=${beds}&baths=${baths}&size=${size}&freq=${freq}`;
   const sel = "input py-2.5";
   return (
-    <div className="rounded-3xl bg-white p-5 shadow-[0_10px_40px_-12px_rgba(8,61,47,0.35)] sm:p-6">
-      <p className="font-display text-xl font-extrabold">Instant home estimate</p>
+    <div className="rounded-[1.75rem] bg-white p-5 shadow-[0_30px_70px_-25px_rgba(20,41,31,0.45)] ring-1 ring-brand/5 sm:p-7">
+      <p className="eyebrow">Instant estimate</p><p className="mt-1 font-display text-2xl font-semibold text-brand">Your home, priced in seconds</p>
       <div className="mt-4 grid grid-cols-2 gap-3">
         <div className="col-span-2">
           <label className="label" htmlFor="qe-type">Cleaning type</label>
@@ -41,10 +41,10 @@ export default function QuickEstimate() {
           <select id="qe-freq" className={sel} value={freq} onChange={(e) => setFreq(e.target.value as FrequencyId)}>{pricing.frequencies.map((f) => <option key={f.id} value={f.id}>{f.label}</option>)}</select>
         </div>
       </div>
-      <div className="mt-5 flex flex-wrap items-end justify-between gap-3 rounded-2xl bg-brand-light p-4">
+      <div className="mt-5 flex flex-wrap items-end justify-between gap-3 rounded-2xl bg-ivory p-4 ring-1 ring-brand/10">
         <div>
-          <p className="text-sm font-semibold text-muted">Estimated per visit</p>
-          <p className="font-display text-3xl font-extrabold tabular-nums text-brand-dark" aria-live="polite">
+          <p className="text-xs uppercase tracking-[0.18em] text-muted">Estimated per visit</p>
+          <p className="font-display text-4xl font-semibold tabular-nums text-brand" aria-live="polite">
             {est.kind === "estimate" ? `${money(est.low)}–${money(est.high)}` : "Custom quote"}
           </p>
         </div>
