@@ -1,9 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { site } from "@/config/site";
-import Header from "@/components/Header";
-import Footer from "@/components/Footer";
-import MobileActionBar from "@/components/MobileActionBar";
 
 export const metadata: Metadata = {
   title: {
@@ -34,12 +31,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       </head>
-      <body className="font-sans pb-[76px] md:pb-0">
-        <Header />
-        <main>{children}</main>
-        <Footer />
-        <MobileActionBar />
-      </body>
+      <body className="font-sans">{children}</body>
     </html>
   );
 }

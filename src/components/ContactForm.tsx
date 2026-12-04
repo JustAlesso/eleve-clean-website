@@ -1,22 +1,23 @@
 "use client";
 import { useState } from "react";
-import { submitRequest, isEmail } from "@/lib/submit";
+import { isEmail } from "@/lib/submit";
+import { publicApi } from "@/lib/api";
 import Done from "./Done";
 export default function ContactForm() {
   const [f, setF] = useState({ name: "", email: "", phone: "", message: "", callback: false });
   const [err, setErr] = useState("");
-  const [result, setResult] = useState<{ reference: string; mode: "preview" | "live" } | null>(null);
+  const [result, setResult] = useState<{ reference: string } | null>(null);
   const upd = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
     setF({ ...f, [k]: e.target.type === "checkbox" ? (e.target as HTMLInputElement).checked : e.target.value });
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!f.name.trim() || !isEmail(f.email) || !f.message.trim()) return setErr("Please add your name, a valid email and a message.");
     setErr("");
-    const r = await submitRequest("contact", f);
-    if (r.ok) setResult({ reference: r.reference, mode: r.mode });
+    const r = await publicApi.message(f);
+    if (r.ok) setResult({ reference: r.message.ref });
     else setErr(r.error);
   }
-  if (result) return <Done title="Message received" reference={result.reference} mode={result.mode} />;
+  if (result) return <Done title="Message received" reference={result.reference} />;
   return (
     <form onSubmit={onSubmit} noValidate className="card grid gap-4 sm:grid-cols-2">
       <div className="sm:col-span-2"><label className="label" htmlFor="c-name">Name</label><input id="c-name" className="input" autoComplete="name" value={f.name} onChange={upd("name")} /></div>

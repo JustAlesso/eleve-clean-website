@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
-import { submitRequest, isEmail, isPhone } from "@/lib/submit";
+import { isEmail, isPhone } from "@/lib/submit";
+import { publicApi } from "@/lib/api";
 import Done from "./Done";
 
 const facilityTypes = ["Office", "Retail store", "Medical / dental office", "Gym / fitness studio", "Restaurant / café", "School / daycare", "Church / place of worship", "Apartment common areas / HOA", "Warehouse / light industrial", "Other"];
@@ -13,7 +14,7 @@ export default function QuoteForm() {
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
-  const [result, setResult] = useState<{ reference: string; mode: "preview" | "live" } | null>(null);
+  const [result, setResult] = useState<{ reference: string } | null>(null);
   const [sendError, setSendError] = useState("");
   const upd = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) =>
     setF({ ...f, [k]: e.target.type === "checkbox" ? (e.target as HTMLInputElement).checked : e.target.value });
@@ -31,17 +32,17 @@ export default function QuoteForm() {
     if (Object.keys(er).length) return document.getElementById(`q-${Object.keys(er)[0]}`)?.focus();
     setBusy(true);
     setSendError("");
-    const r = await submitRequest("commercial-quote", f);
+    const r = await publicApi.quote(f);
     setBusy(false);
     if (r.ok) {
-      setResult({ reference: r.reference, mode: r.mode });
+      setResult({ reference: r.quote.ref });
       window.scrollTo({ top: 0, behavior: "smooth" });
     } else setSendError(r.error);
   }
 
   if (result)
     return (
-      <Done title="Quote request received" reference={result.reference} mode={result.mode}>
+      <Done title="Quote request received" reference={result.reference}>
         <p className="mt-3 text-sm text-muted">We review every commercial request personally. You'll get a written quote, or a call to arrange a walkthrough, within one to two business days. Nothing is booked or charged until you accept.</p>
       </Done>
     );

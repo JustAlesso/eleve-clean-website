@@ -1,16 +1,15 @@
 "use client";
-import { useEffect, useMemo, useState } from "react";
-import { pricing, estimate, money, type CleaningTypeId, type FrequencyId } from "@/config/pricing";
-import { submitRequest, isEmail, isPhone } from "@/lib/submit";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { estimate, jobMinutes, money, type CleaningTypeId, type FrequencyId } from "@/config/pricing";
+import { isEmail, isPhone } from "@/lib/submit";
+import { publicApi } from "@/lib/api";
+import { usePublicConfig } from "@/lib/usePublicConfig";
+import type { Slot } from "@/lib/data/types";
+import { fmtTime, fmtDate } from "@/lib/time";
 import SampleNotice from "./SampleNotice";
 import Done from "./Done";
+import SlotPicker, { type Day } from "./SlotPicker";
 
-const localDate = (offsetDays: number) => {
-  const d = new Date();
-  d.setDate(d.getDate() + offsetDays);
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-};
-const timeWindows = ["Morning (8–11 AM)", "Midday (11 AM–2 PM)", "Afternoon (2–5 PM)", "Flexible"];
 
 function Stepper({ label, value, set, min, max }: { label: string; value: number; set: (n: number) => void; min: number; max: number }) {
   return (
@@ -26,18 +25,21 @@ function Stepper({ label, value, set, min, max }: { label: string; value: number
 }
 
 export default function BookingForm() {
+  const { pricing, schedule } = usePublicConfig();
   const [type, setType] = useState<CleaningTypeId>("standard");
   const [sizeBand, setSizeBand] = useState("m");
   const [bedrooms, setBedrooms] = useState(3);
   const [bathrooms, setBathrooms] = useState(2);
   const [frequency, setFrequency] = useState<FrequencyId>("biweekly");
   const [extras, setExtras] = useState<string[]>([]);
-  const [date, setDate] = useState("");
-  const [time, setTime] = useState(timeWindows[0]);
+  const [slot, setSlot] = useState<Slot | null>(null);
+  const [days, setDays] = useState<Day[] | null>(null);
+  const [slotsLoading, setSlotsLoading] = useState(false);
+  const [slotsError, setSlotsError] = useState("");
   const [f, setF] = useState({ name: "", email: "", phone: "", street: "", city: "Phoenixville", zip: "", access: "", notes: "", whatsapp: false });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
-  const [result, setResult] = useState<{ reference: string; mode: "preview" | "live" } | null>(null);
+  const [result, setResult] = useState<{ reference: string; token: string; start: string; status: string } | null>(null);
   const [sendError, setSendError] = useState("");
 
   // Prefill from homepage quick estimator (?type=deep&beds=3&baths=2&size=m&freq=weekly)
@@ -55,7 +57,25 @@ export default function BookingForm() {
     if (ba >= 1 && ba <= 6) setBathrooms(ba);
   }, []);
 
-  const est = useMemo(() => estimate({ type, sizeBand, bedrooms, bathrooms, frequency, extras }), [type, sizeBand, bedrooms, bathrooms, frequency, extras]);
+  const service = useMemo(() => ({ type, sizeBand, bedrooms, bathrooms, frequency, extras }), [type, sizeBand, bedrooms, bathrooms, frequency, extras]);
+  const est = useMemo(() => estimate(service, pricing), [service, pricing]);
+  const minutes = jobMinutes(service, pricing);
+
+  // Open times depend on how long the job takes; refresh when that changes
+  useEffect(() => {
+    let live = true;
+    setSlotsLoading(true);
+    const t = setTimeout(() => {
+      publicApi.availability(service).then((r) => {
+        if (!live) return;
+        setSlotsLoading(false);
+        if (r && "days" in r) { setDays(r.days); setSlotsError(""); }
+        else setSlotsError("We couldn't load open times. Please call or WhatsApp us.");
+      });
+    }, 250);
+    return () => { live = false; clearTimeout(t); };
+  }, [minutes]); // eslint-disable-line react-hooks/exhaustive-deps
+  const onSlot = useCallback((s: Slot | null) => setSlot(s), []);
   const toggleExtra = (id: string) => setExtras((xs) => (xs.includes(id) ? xs.filter((x) => x !== id) : [...xs, id]));
   const upd = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
     setF({ ...f, [k]: e.target.type === "checkbox" ? (e.target as HTMLInputElement).checked : e.target.value });
@@ -68,33 +88,43 @@ export default function BookingForm() {
     if (!isPhone(f.phone)) er.phone = "Please enter a phone number with area code.";
     if (!f.street.trim()) er.street = "Please enter the street address.";
     if (!/^\d{5}$/.test(f.zip.trim())) er.zip = "5-digit ZIP code.";
-    if (!date) er.date = "Choose a preferred date.";
+    if (!slot) er.slot = "Choose a date and start time.";
     setErrors(er);
     if (Object.keys(er).length) {
-      document.getElementById(`f-${Object.keys(er)[0]}`)?.focus();
+      const first = Object.keys(er)[0];
+      (document.getElementById(`f-${first}`) ?? document.getElementById("slot-section"))?.focus();
       return;
     }
     setBusy(true);
     setSendError("");
-    const r = await submitRequest("residential-booking", {
-      service: { type, sizeBand, bedrooms, bathrooms, frequency, extras },
-      estimate: est,
-      preferred: { date, time },
-      customer: f,
+    const r = await publicApi.book({
+      start: slot!.start,
+      service,
+      customer: { name: f.name, email: f.email, phone: f.phone, street: f.street, city: f.city, zip: f.zip, whatsapp: f.whatsapp },
+      access: f.access,
+      notes: f.notes,
     });
     setBusy(false);
     if (r.ok) {
-      setResult({ reference: r.reference, mode: r.mode });
+      setResult({ reference: r.booking.ref, token: r.booking.manageToken, start: r.booking.start, status: r.booking.status });
       window.scrollTo({ top: 0, behavior: "smooth" });
-    } else setSendError(r.error);
+    } else {
+      setSendError(r.error);
+      if (r.code === "slot_taken") {
+        setSlot(null);
+        publicApi.availability(service).then((a) => "days" in a && setDays(a.days));
+      }
+    }
   }
 
   if (result)
     return (
-      <Done title="Booking request received" reference={result.reference} mode={result.mode}>
-        <p className="mt-3 text-sm text-muted">
-          Requested: {pricing.cleaningTypes.find((t) => t.id === type)?.name}, {date} ({time}).
-          {est.kind === "estimate" ? ` Estimate ${money(est.low)}–${money(est.high)}.` : " Price to be confirmed after review."} We confirm the time and final price before your clean.
+      <Done title="Booking request received" reference={result.reference} manage={{ ref: result.reference, token: result.token }}>
+        <p className="mt-3 text-ink">
+          <strong>{pricing.cleaningTypes.find((t) => t.id === type)?.name}</strong> on <strong>{fmtDate(result.start, schedule.timezone, { weekday: "long", month: "long", day: "numeric" })}</strong> at <strong>{fmtTime(result.start, schedule.timezone)}</strong>.
+        </p>
+        <p className="mt-2 text-sm text-muted">
+          {est.kind === "estimate" ? `Estimate ${money(est.low)}–${money(est.high)}. ` : "Price to be confirmed after review. "}This time is held for you. We'll confirm it and the final price shortly.
         </p>
       </Done>
     );
@@ -125,7 +155,7 @@ export default function BookingForm() {
         </>
       )}
       <p className="mt-4 text-sm text-white/75">Preliminary estimate. We confirm the final price before your first clean.</p>
-      <SampleNotice className="mt-3" />
+      <SampleNotice className="mt-3" sample={pricing.isSample} />
     </div>
   );
 
@@ -182,22 +212,13 @@ export default function BookingForm() {
 
         <div className="lg:hidden">{EstimateCard}</div>
 
-        <fieldset className="card">
-          <legend className="px-1 font-display text-xl font-extrabold">3. Preferred date and time</legend>
-          <div className="mt-2 grid gap-4 sm:grid-cols-2">
-            <div>
-              <label className="label" htmlFor="f-date">Preferred date</label>
-              <input id="f-date" type="date" className="input" min={localDate(1)} max={localDate(120)} value={date} onChange={(e) => setDate(e.target.value)} />
-              {err("date")}
-            </div>
-            <div>
-              <label className="label" htmlFor="f-time">Time window</label>
-              <select id="f-time" className="input" value={time} onChange={(e) => setTime(e.target.value)}>
-                {timeWindows.map((t) => <option key={t}>{t}</option>)}
-              </select>
-            </div>
+        <fieldset className="card" id="slot-section" tabIndex={-1}>
+          <legend className="px-1 font-display text-xl font-extrabold">3. Choose a time</legend>
+          <div>
+            <p className="mb-3 text-sm text-muted">Showing real open times for a job of about {Math.floor(minutes / 60)}h{minutes % 60 ? ` ${minutes % 60}m` : ""}. Times are Eastern.</p>
+            <SlotPicker days={days} timezone={schedule.timezone} value={slot} onChange={onSlot} loading={slotsLoading} error={slotsError} />
+            {err("slot")}
           </div>
-          <p className="mt-3 text-sm text-muted">This is a request. We confirm the exact arrival time by email before your appointment.</p>
         </fieldset>
 
         <fieldset className="card">
@@ -221,7 +242,7 @@ export default function BookingForm() {
         {sendError && <p className="rounded-lg bg-red-50 px-4 py-3 font-medium text-red-800">{sendError}</p>}
         <div className="flex flex-wrap items-center gap-4">
           <button type="submit" disabled={busy} className="btn-brand min-w-[220px] text-lg disabled:opacity-60">{busy ? "Sending…" : "Request booking"}</button>
-          <p className="text-sm text-muted">No payment needed now. You can reschedule or cancel free up to 48 hours before.</p>
+          <p className="text-sm text-muted">No payment needed now. You can reschedule or cancel free up to {schedule.cancelHours} hours before.</p>
         </div>
       </div>
       <aside className="hidden lg:block"><div className="sticky top-32">{EstimateCard}</div></aside>

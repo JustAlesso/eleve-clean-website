@@ -1,15 +1,17 @@
 "use client";
 import { useState } from "react";
-import { pricing, estimate, money, type CleaningTypeId, type FrequencyId } from "@/config/pricing";
+import { estimate, money, type CleaningTypeId, type FrequencyId } from "@/config/pricing";
+import { usePublicConfig } from "@/lib/usePublicConfig";
 import SampleNotice from "./SampleNotice";
 
 export default function QuickEstimate() {
+  const { pricing } = usePublicConfig();
   const [type, setType] = useState<CleaningTypeId>("standard");
   const [beds, setBeds] = useState(3);
   const [baths, setBaths] = useState(2);
   const [size, setSize] = useState("m");
   const [freq, setFreq] = useState<FrequencyId>("biweekly");
-  const est = estimate({ type, sizeBand: size, bedrooms: beds, bathrooms: baths, frequency: freq, extras: [] });
+  const est = estimate({ type, sizeBand: size, bedrooms: beds, bathrooms: baths, frequency: freq, extras: [] }, pricing);
   const href = `/book/?type=${type}&beds=${beds}&baths=${baths}&size=${size}&freq=${freq}`;
   const sel = "input py-2.5";
   return (
@@ -48,7 +50,7 @@ export default function QuickEstimate() {
         </div>
         <a href={href} className="btn-brand">Continue booking</a>
       </div>
-      <SampleNotice className="mt-3" />
+      <SampleNotice className="mt-3" sample={pricing.isSample} />
     </div>
   );
 }
