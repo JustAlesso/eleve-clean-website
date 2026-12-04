@@ -8,7 +8,7 @@
 export type CleaningTypeId = "standard" | "deep" | "move" | "post-construction";
 export type FrequencyId = "once" | "weekly" | "biweekly" | "monthly";
 
-export const pricing = {
+export const defaultPricing = {
   isSample: true,
   currency: "USD",
   cleaningTypes: [
@@ -43,7 +43,22 @@ export const pricing = {
   // Estimates are shown as a range: total × (1 - spread) to total × (1 + spread)
   rangeSpread: 0.1,
   depositPct: 20,
+  // How long jobs take (minutes), used to find open time slots. SAMPLE VALUES.
+  durations: {
+    standard: 120,
+    deep: 210,
+    move: 240,
+    "post-construction": 300,
+    perExtraBedroom: 20,
+    perExtraBathroom: 25,
+    perExtra: 20,
+    sizeBand: { s: 0, m: 30, l: 60, xl: 90, xxl: 150 } as Record<string, number>,
+  },
 };
+
+export type Pricing = typeof defaultPricing;
+/** @deprecated use usePricing() or pass pricing explicitly */
+export const pricing = defaultPricing;
 
 export type EstimateInput = {
   type: CleaningTypeId;
@@ -58,7 +73,7 @@ export type Estimate =
   | { kind: "quote"; reason: string }
   | { kind: "estimate"; low: number; high: number; subtotal: number; discount: number; total: number; lines: { label: string; amount: number }[] };
 
-export function estimate(input: EstimateInput): Estimate {
+export function estimate(input: EstimateInput, pricing: Pricing = defaultPricing): Estimate {
   const type = pricing.cleaningTypes.find((t) => t.id === input.type);
   const band = pricing.sizeBands.find((b) => b.id === input.sizeBand);
   if (!type || !band) return { kind: "quote", reason: "Choose a cleaning type and home size." };
@@ -95,3 +110,14 @@ export function estimate(input: EstimateInput): Estimate {
 
 export const money = (n: number) =>
   n.toLocaleString("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
+
+/** Estimated job length in minutes, rounded up to 15. */
+export function jobMinutes(input: EstimateInput, pricing: Pricing = defaultPricing): number {
+  const d = pricing.durations;
+  let m = d[input.type] ?? 180;
+  m += Math.max(0, input.bedrooms - 1) * d.perExtraBedroom;
+  m += Math.max(0, input.bathrooms - 1) * d.perExtraBathroom;
+  m += input.extras.length * d.perExtra;
+  m += d.sizeBand[input.sizeBand] ?? 0;
+  return Math.ceil(m / 15) * 15;
+}

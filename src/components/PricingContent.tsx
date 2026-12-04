@@ -1,17 +1,17 @@
-import type { Metadata } from "next";
-import { pricing, money, estimate } from "@/config/pricing";
+"use client";
+import { money, estimate } from "@/config/pricing";
+import { usePublicConfig } from "@/lib/usePublicConfig";
 import PageHero from "@/components/PageHero";
 import CtaBand from "@/components/CtaBand";
 import SampleNotice from "@/components/SampleNotice";
 
-export const metadata: Metadata = { title: "Pricing & Packages", description: "House cleaning prices and packages in Phoenixville, PA. Instant estimates for homes, free quotes for businesses." };
-
-export default function Pricing() {
-  const example = (type: "standard" | "deep" | "move") => estimate({ type, sizeBand: "m", bedrooms: 3, bathrooms: 2, frequency: "once", extras: [] });
+export default function PricingContent() {
+  const { pricing } = usePublicConfig();
+  const example = (type: "standard" | "deep" | "move") => estimate({ type, sizeBand: "m", bedrooms: 3, bathrooms: 2, frequency: "once", extras: [] }, pricing);
   return (
     <>
       <PageHero title="Pricing and packages" intro="Simple starting prices for homes, with discounts for recurring cleans. Commercial and complex jobs are quoted after review.">
-        <SampleNotice className="inline-block" />
+        <SampleNotice className="inline-block" sample={pricing.isSample} />
       </PageHero>
       <section className="wrap py-16">
         <div className="grid gap-6 md:grid-cols-3">

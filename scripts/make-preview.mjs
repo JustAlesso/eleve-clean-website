@@ -6,7 +6,13 @@ import fs from "node:fs";
 import path from "node:path";
 
 const P = "/__ASSET__";
-execSync("rm -rf out preview && npx next build", { stdio: "inherit", env: { ...process.env, STATIC_EXPORT: "1", PREVIEW_ASSET_PREFIX: P } });
+// The preview is a static copy in demo mode: server API routes can't be part of it.
+fs.renameSync("src/app/api", ".api-aside");
+try {
+  execSync("rm -rf out preview && npx next build", { stdio: "inherit", env: { ...process.env, STATIC_EXPORT: "1", PREVIEW_ASSET_PREFIX: P, NEXT_PUBLIC_SUPABASE_URL: "", NEXT_PUBLIC_SUPABASE_ANON_KEY: "" } });
+} finally {
+  fs.renameSync(".api-aside", "src/app/api");
+}
 fs.cpSync("out", "preview", { recursive: true });
 // The preview host reserves names starting with "_", so serve Next's files from "nx/"
 fs.renameSync("preview/_next", "preview/nx");
@@ -25,7 +31,7 @@ for (const f of files.filter((f) => f.endsWith(".js"))) {
   fs.writeFileSync(f, s);
 }
 
-const interceptor = (prefix) => `<script>(function(){var B=new URL(${JSON.stringify(prefix || "./")},location.href).href;document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest('a[href^="/"]');if(!a||e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey)return;e.preventDefault();var u=new URL(a.getAttribute("href"),"http://x");var p=u.pathname.replace(/^\\//,"");if(p===""||p.slice(-1)==="/")p+="index.html";location.href=B+p+u.search+u.hash;},true);})();</script>`;
+const interceptor = (prefix) => `<script>(function(){var B=new URL(${JSON.stringify(prefix || "./")},location.href).href;window.__previewBase=B;document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest('a[href^="/"]');if(!a||e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey)return;e.preventDefault();var u=new URL(a.getAttribute("href"),"http://x");var p=u.pathname.replace(/^\\//,"");if(p===""||p.slice(-1)==="/")p+="index.html";location.href=B+p+u.search+u.hash;},true);})();</script>`;
 
 for (const f of files.filter((f) => f.endsWith(".html") || f.endsWith(".txt"))) {
   const depth = path.relative("preview", path.dirname(f)).split(path.sep).filter(Boolean).length;

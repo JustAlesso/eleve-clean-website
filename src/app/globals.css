@@ -22,5 +22,6 @@ h1, h2, h3 { letter-spacing: -0.02em; line-height: 1.08; }
   .h-section { @apply font-display text-3xl font-extrabold sm:text-4xl; }
 }
 
+fieldset { min-width: 0; }
 fieldset.card > legend { float: left; width: 100%; padding: 0; margin-bottom: 0.75rem; }
 fieldset.card > legend + * { clear: both; }
