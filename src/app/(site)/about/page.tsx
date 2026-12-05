@@ -3,7 +3,7 @@ import { site } from "@/config/site";
 import PageHero from "@/components/PageHero";
 import CtaBand from "@/components/CtaBand";
 
-// About-page photo. Free stock photo (Unsplash License), not Joy. To use your own
+// About-page photo. Free stock photo (Unsplash License, credit kept here for our records, not shown), not Joy. To use your own
 // photo instead, put it in /public (e.g. /public/joy.jpg), set src to "/joy.jpg"
 // and credit to null.
 const photo = {
@@ -31,7 +31,6 @@ export default function About() {
         <figure>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={photo.src} alt={photo.alt} width={1200} height={800} loading="lazy" className="aspect-[4/3] w-full rounded-3xl object-cover shadow-lg" />
-          {photo.credit && <figcaption className="mt-2 text-xs text-muted">Photo: <a className="underline" href={photo.credit.href} rel="noopener" target="_blank">{photo.credit.name}</a> on Unsplash</figcaption>}
         </figure>
       </section>
       <CtaBand />

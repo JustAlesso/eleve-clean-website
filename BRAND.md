@@ -31,5 +31,5 @@ No hype, no invented reviews, credentials or statistics.
 
 ## Photography
 Bright, natural daylight; calm, uncluttered, lived-in spaces; warm neutrals with greenery.
-Current photos are free Unsplash photos (credited on the page), listed in `src/config/photos.ts`.
+Current photos are free Unsplash photos (no on-page credit required); credits are kept in `src/config/photos.ts`.
 Replace them with real photos of our own work as they become available.
