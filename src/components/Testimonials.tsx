@@ -9,7 +9,6 @@ export default function Testimonials({ items }: { items: T[] }) {
         <div className="mt-6 grid items-center gap-6 rounded-[2rem] border border-gold/50 bg-white p-8 sm:p-10 md:grid-cols-[1fr_auto]">
           <div>
             <p className="font-display text-3xl font-semibold text-brand">We're a new local business, and we'd rather earn reviews than invent them.</p>
-            <p className="mt-3 font-light text-muted">Reviews from real {site.city}-area customers will appear here, along with our Google rating.</p>
           </div>
           <a href="/book/" className="btn-brand">Be one of our first customers</a>
         </div>

@@ -110,9 +110,6 @@ export default function Home() {
               </div>
             ))}
           </div>
-          <p className="mt-6 text-[11px] tracking-wide text-muted/80">
-            Illustrative photos from Unsplash by {[photos.kitchen, photos.bathroom, photos.livingRoom, photos.officeHall].map((p, i, a) => <span key={i}><a className="underline decoration-muted/30 underline-offset-2" href={p.credit!.href} rel="noopener" target="_blank">{p.credit!.name}</a>{i < a.length - 1 ? ", " : "."}</span>)}
-          </p>
         </div>
       </section>
 
