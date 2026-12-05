@@ -18,7 +18,7 @@ export default function PricingContent() {
           {pricing.cleaningTypes.filter((t) => !t.quoteOnly).map((t, i) => {
             const ex = example(t.id as "standard" | "deep" | "move");
             return (
-              <article key={t.id} className={`flex flex-col rounded-3xl p-7 ${i === 1 ? "bg-brand text-white" : "border border-brand/15 bg-white"}`}>
+              <article key={t.id} className={`flex flex-col rounded-3xl p-7 ${i === 1 ? "bg-brand text-white" : "border border-gold/40 bg-gradient-to-b from-gold-soft to-white"}`}>
                 <h2 className="font-display text-2xl font-extrabold">{t.name}</h2>
                 <p className={`mt-1 ${i === 1 ? "text-white/80" : "text-muted"}`}>{t.desc}</p>
                 <p className="mt-6 text-sm font-semibold">From</p>
@@ -32,7 +32,7 @@ export default function PricingContent() {
           })}
         </div>
       </section>
-      <section className="bg-brand-light">
+      <section className="bg-champagne">
         <div className="wrap grid items-center gap-6 py-14 md:grid-cols-[minmax(0,1fr)_auto]">
           <div>
             <h2 className="font-display text-2xl font-extrabold">Your exact price in about a minute</h2>
