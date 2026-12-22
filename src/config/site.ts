@@ -6,6 +6,8 @@
 export const site = {
   name: "ÉLEVÉ Clean & Co.",
   shortName: "ÉLEVÉ",
+  // The company that owns the ÉLEVÉ trade name. Shown in small print in the footer.
+  legalEntity: "CareDrop Group LLC",
   slogan: "Elevating the spaces you live and work in.",
   url: "https://www.eleveclean.com", // main web address (eleveclean.com forwards here)
   tagline: "Residential & commercial cleaning in Phoenixville and Chester County",

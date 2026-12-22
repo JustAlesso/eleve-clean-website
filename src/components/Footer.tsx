@@ -44,6 +44,10 @@ export default function Footer() {
           <span>© {new Date().getFullYear()} {site.name}</span>
           <span>Serving {site.city} and {site.county}, Pennsylvania</span>
         </div>
+        {/* right padding keeps the text clear of the floating chat button on phones */}
+        <div className="wrap pb-5">
+          <p className="pr-24 text-xs text-ivory/50">{site.name} is a trade name of {site.legalEntity}.</p>
+        </div>
       </div>
     </footer>
   );
